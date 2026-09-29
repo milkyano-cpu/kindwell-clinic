@@ -4,6 +4,7 @@ import { withACL } from '@/lib/acl/with-acl'
 import { createPatient, createPatientAddress, createPatientRelationship, findPatientIdByEmail, findPatientIdByMobile, normalizeMobile, deletePatient } from '@/lib/medirecords/patients'
 import { MediRecordsError } from '@/lib/medirecords/client'
 import { createAppointment, hasCompletedAppointment } from '@/lib/medirecords/appointments'
+import { isSlotTaken } from '@/lib/medirecords/availability'
 import { getFeeSchedule } from '@/lib/stripe/fee'
 import { logger } from '@/lib/logger'
 import { redis } from '@/lib/redis'
@@ -93,6 +94,17 @@ export const POST = withACL(
 
     const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory, body.duration)
     const appointmentTypeId = resolveAppointmentTypeId(body.consultationMode, body.appointmentType, body.serviceCategory, body.duration)
+
+    const taken = await isSlotTaken({
+      scheduleTime: body.scheduleTime,
+      providerId: body.providerId,
+    })
+    if (taken) {
+      return NextResponse.json(
+        { error: 'This slot has just been booked. Please pick another time.', type: 'slot_taken' },
+        { status: 409 },
+      )
+    }
 
     const existingPatientId =
       (body.patient.mobilePhone
@@ -194,6 +206,7 @@ export const POST = withACL(
       providerId: body.providerId ?? null,
       notes: body.notes ?? null,
       allowDoubleBookingForPatient: false,
+      allowDoubleBookingForProvider: false,
       emailReminder: true,
       reminderMethod: 1,
       reminderType: 7,

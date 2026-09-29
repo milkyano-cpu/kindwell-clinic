@@ -59,6 +59,19 @@ function pad2(n: number) {
   return String(n).padStart(2, '0')
 }
 
+export async function isSlotTaken(opts: {
+  scheduleTime: string
+  providerId?: string
+}): Promise<boolean> {
+  const date = opts.scheduleTime.slice(0, 10)
+  const booked = await getAppointments({
+    appointmentDateRangeStart: `${date}T00:00`,
+    appointmentDateRangeEnd: `${date}T23:59`,
+    providerId: opts.providerId,
+  })
+  return toBookedSet(booked).has(opts.scheduleTime)
+}
+
 export async function getAvailableSlots(opts: {
   date: string
   durationMinutes: number
