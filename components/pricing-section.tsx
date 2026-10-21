@@ -26,6 +26,9 @@ type PricingCardData = {
   mode: ConsultationMode;
 };
 
+const MEDICARE_REBATE_NOTE =
+  "Eligible Medicare cardholders may be able to claim a rebate: $45.05 for a 10-minute appointment and $87.10 for a 20-minute appointment, subject to Medicare eligibility and claiming requirements.";
+
 const inPersonCards: PricingCardData[] = [
   {
     badgeText: "STANDARD PRICING",
@@ -264,6 +267,11 @@ export function PricingSection() {
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {/* Medicare rebate footnote (shown on both tabs) */}
+          <p className="mt-6 max-w-2xl text-center text-xs leading-5 text-muted-foreground">
+            {MEDICARE_REBATE_NOTE}
+          </p>
         </div>
 
         <p className="mt-8 px-6 text-center text-[14px] leading-6 text-primary md:hidden">
