@@ -75,9 +75,19 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
         ...(data.intakeRef ? { intakeRef: data.intakeRef } : {}),
       }),
     });
-    if (!paymentRes.ok) throw new Error("Failed to create checkout session. Please try again.");
+    if (!paymentRes.ok) {
+      const body = await paymentRes.json().catch(() => ({}));
+      if (body?.type === "intake_required") return backToIntake();
+      throw new Error(body?.error ?? "Failed to create checkout session. Please try again.");
+    }
     const { url } = await paymentRes.json();
     setCheckoutUrl(url);
+  };
+
+  // The server no longer has a verified intake for this booking (e.g. it expired): send the patient back to the form
+  const backToIntake = () => {
+    update({ intakeSubmitted: false });
+    goTo("intake");
   };
 
   const handleRetryPayment = async () => {
@@ -163,6 +173,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
 
         if (!bookingRes.ok) {
           const body = await bookingRes.json().catch(() => ({}));
+          if (body?.type === "intake_required") return backToIntake();
           if (body?.type === "address_validation") {
             setAddressError(body.error ?? "Your address details are invalid. Please check and try again.");
             return;

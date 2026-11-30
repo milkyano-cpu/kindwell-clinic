@@ -10,6 +10,7 @@ import { logger } from '@/lib/logger'
 import { redis } from '@/lib/redis'
 import { getIntakeSubmission, submissionLink } from '@/lib/jotform'
 import { providerOffersMode } from '@/lib/medirecords/providers'
+import { intakeFormFor } from '@/lib/booking/intake-config'
 
 const IDEMPOTENCY_TTL = 1800 // 30 min — matches slot lock window (Stripe checkout minimum expiry)
 
@@ -161,6 +162,15 @@ export const POST = withACL(
       )
     }
 
+    // Same rule as /api/payment, checked before anything is written to MediRecords
+    const intakeSubmissionId = body.intakeRef ? await getIntakeSubmission(body.intakeRef) : null
+    if (body.appointmentType === 'initial' && intakeFormFor(body.serviceCategory) && !intakeSubmissionId) {
+      return NextResponse.json(
+        { error: 'Please complete the intake form before booking.', type: 'intake_required' },
+        { status: 403 },
+      )
+    }
+
     let patientId: string
     let identifierFallback: string | null = null
 
@@ -226,26 +236,27 @@ export const POST = withACL(
         isFamily: false,
         isHeadOfFamily: false,
       })
+    }
 
-      if (p.medicareNumber || p.ihiNumber) {
-        try {
-          await createPatientSettings(patientId, {
-            medicareNo: p.medicareNumber?.slice(0, 10) ?? null,
-            medicareIRN: p.medicareNumber?.slice(10) ?? null,
-            ihiNo: p.ihiNumber ?? null,
-          })
-        } catch {
-          // Don't lose the slot over this: hand the numbers to the clinic in the appointment notes instead
-          identifierFallback = [
-            p.medicareNumber && `Medicare (incl. IRN): ${p.medicareNumber}`,
-            p.ihiNumber && `IHI: ${p.ihiNumber}`,
-          ].filter(Boolean).join('\n')
-          await logger.log({ event: 'booking.patient_settings_failed' })
-        }
+    // Runs for existing patients too: a patient whose earlier checkout expired is "existing" but still initial
+    const { medicareNumber, ihiNumber } = body.patient
+    if (medicareNumber || ihiNumber) {
+      try {
+        await createPatientSettings(patientId, {
+          medicareNo: medicareNumber?.slice(0, 10) ?? null,
+          medicareIRN: medicareNumber?.slice(10) ?? null,
+          ihiNo: ihiNumber ?? null,
+        })
+      } catch {
+        // Don't lose the slot over this: hand the numbers to the clinic in the appointment notes instead
+        identifierFallback = [
+          medicareNumber && `Medicare (incl. IRN): ${medicareNumber}`,
+          ihiNumber && `IHI: ${ihiNumber}`,
+        ].filter(Boolean).join('\n')
+        await logger.log({ event: 'booking.patient_settings_failed' })
       }
     }
 
-    const intakeSubmissionId = body.intakeRef ? await getIntakeSubmission(body.intakeRef) : null
     const notes = [body.notes, intakeSubmissionId && `Intake form: ${submissionLink(intakeSubmissionId)}`, identifierFallback]
       .filter(Boolean).join('\n') || null
 

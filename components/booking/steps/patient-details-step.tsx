@@ -226,7 +226,9 @@ export function PatientDetailsStep({ data, update, next, back }: StepProps) {
 
   const setField = (key: keyof PatientDetails, value: string) => {
     const updated = { ...patient, [key]: value };
-    update({ patient: updated });
+    // The intake form belongs to one person; a different name or birth date needs a new form
+    const identityChanged = (key === "firstName" || key === "lastName" || key === "dob") && value !== patient[key];
+    update({ patient: updated, ...(identityChanged ? { intakeRef: null, intakeSubmitted: false } : {}) });
     if (touched) setErrors(validatePatient(updated));
   };
 

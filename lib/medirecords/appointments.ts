@@ -78,3 +78,27 @@ export async function hasCompletedAppointment(
   )
   return (res.data ?? []).some(appt => typeIds.has(appt.appointmentTypeId))
 }
+
+export interface AppointmentTypeInfo {
+  service: 'alternative-medicine' | 'smoking-cessation'
+  type: 'initial' | 'follow-up'
+  mode: 'telehealth' | 'face-to-face'
+  durationMinutes?: number
+}
+
+// Reverse of the booking route's appointment type lookup, so payment trusts what was booked, not the request body
+const APPT_TYPE_INFO: Record<string, AppointmentTypeInfo> = {
+  MEDIRECORDS_APPT_TYPE_ALT_MED_TH_10: { service: 'alternative-medicine', type: 'initial', mode: 'telehealth', durationMinutes: 10 },
+  MEDIRECORDS_APPT_TYPE_ALT_MED_TH_15: { service: 'alternative-medicine', type: 'initial', mode: 'telehealth', durationMinutes: 15 },
+  MEDIRECORDS_APPT_TYPE_ALT_MED_TH_20: { service: 'alternative-medicine', type: 'initial', mode: 'telehealth', durationMinutes: 20 },
+  MEDIRECORDS_APPT_TYPE_ALT_MED_F2F: { service: 'alternative-medicine', type: 'initial', mode: 'face-to-face' },
+  MEDIRECORDS_APPT_TYPE_SMK_CES_F2F: { service: 'smoking-cessation', type: 'initial', mode: 'face-to-face' },
+  MEDIRECORDS_APPT_TYPE_ALT_MED_TH_FU: { service: 'alternative-medicine', type: 'follow-up', mode: 'telehealth' },
+  MEDIRECORDS_APPT_TYPE_ALT_MED_F2F_FU: { service: 'alternative-medicine', type: 'follow-up', mode: 'face-to-face' },
+  MEDIRECORDS_APPT_TYPE_SMK_CES_F2F_FU: { service: 'smoking-cessation', type: 'follow-up', mode: 'face-to-face' },
+}
+
+export function appointmentTypeInfo(appointmentTypeId: string): AppointmentTypeInfo | null {
+  const key = Object.keys(APPT_TYPE_INFO).find(k => process.env[k] === appointmentTypeId)
+  return key ? APPT_TYPE_INFO[key] : null
+}

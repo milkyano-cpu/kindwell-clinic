@@ -26,8 +26,9 @@ async function request<T>(path: string, options?: RequestInit, baseUrl?: string)
     throw new MediRecordsError(res.status, body)
   }
 
-  if (res.status === 204) return undefined as T
-  return res.json()
+  // Some endpoints (e.g. uploads) may answer 201 with an empty body
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 export const mrClient = {

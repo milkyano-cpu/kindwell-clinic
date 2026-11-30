@@ -46,13 +46,13 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session):
     scheduleTime: scheduleTime ?? '',
   })
 
-  if (intakeFormId && intakeSubmissionId) {
+  if (intakeFormId && intakeSubmissionId && intakeSubmissionId !== 'local-demo') {
     await attachIntakePdf(appointmentId, existing.patientId, existing.providerId, intakeFormId, intakeSubmissionId)
   }
 }
 
 // Paid bookings only, so abandoned checkouts never put a form on a patient's record.
-// Never throws: a failed upload must not fail the payment webhook (the notes already link the submission).
+// Throws on failure so Stripe retries the webhook; everything before this in the handler is safe to repeat.
 async function attachIntakePdf(
   appointmentId: string,
   patientId: string,
@@ -65,8 +65,9 @@ async function attachIntakePdf(
     await logger.log({ event: 'intake.pdf_skipped', appointmentId, reason: 'no recipient' })
     return
   }
-  // Stripe retries webhooks; upload once per appointment
-  if (redis && !(await redis.set(`intake-pdf:${appointmentId}`, 1, { nx: true, ex: 7 * 24 * 3600 }))) return
+  // Stripe retries webhooks; upload once per appointment (marked only after a successful upload)
+  const doneKey = `intake-pdf:${appointmentId}`
+  if (redis && (await redis.get(doneKey))) return
 
   try {
     const pdf = await downloadSubmissionPdf(formId, submissionId)
@@ -78,10 +79,11 @@ async function attachIntakePdf(
       fileName: `intake-${submissionId}.pdf`,
       notes: `Jotform submission ${submissionId}: ${submissionLink(submissionId)}`,
     })
+    if (redis) await redis.set(doneKey, 1, { ex: 30 * 24 * 3600 })
     await logger.log({ event: 'intake.pdf_uploaded', appointmentId })
   } catch (err) {
-    if (redis) await redis.del(`intake-pdf:${appointmentId}`)
     await logger.log({ event: 'intake.pdf_failed', appointmentId, error: (err as Error).message })
+    throw err
   }
 }
 
