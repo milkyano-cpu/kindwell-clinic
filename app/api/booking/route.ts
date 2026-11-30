@@ -9,6 +9,7 @@ import { getFeeSchedule } from '@/lib/stripe/fee'
 import { logger } from '@/lib/logger'
 import { redis } from '@/lib/redis'
 import { getIntakeSubmission, submissionLink } from '@/lib/jotform'
+import { providerOffersMode } from '@/lib/medirecords/providers'
 
 const IDEMPOTENCY_TTL = 1800 // 30 min — matches slot lock window (Stripe checkout minimum expiry)
 
@@ -87,10 +88,14 @@ const schema = z.object({
   }),
 })
 
-function ageOn(dob: string, now = new Date()): number {
+// Age on today's date in the clinic's timezone (the server may run on UTC)
+function ageOn(dob: string): number {
   const [y, m, d] = dob.split('-').map(Number)
-  let age = now.getFullYear() - y
-  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--
+  const [ty, tm, td] = new Date()
+    .toLocaleDateString('en-CA', { timeZone: process.env.PRACTICE_TIMEZONE ?? 'Australia/Melbourne' })
+    .split('-').map(Number)
+  let age = ty - y
+  if (tm < m || (tm === m && td < d)) age--
   return age
 }
 
@@ -106,6 +111,13 @@ export const POST = withACL(
     if (body.patient.dob && ageOn(body.patient.dob) < 18) {
       return NextResponse.json(
         { error: 'You must be 18 or older to book.', type: 'under_age' },
+        { status: 422 },
+      )
+    }
+
+    if (body.providerId && !providerOffersMode(body.providerId, body.consultationMode)) {
+      return NextResponse.json(
+        { error: 'This doctor only consults by telehealth. Please pick another doctor.', type: 'provider_mode' },
         { status: 422 },
       )
     }

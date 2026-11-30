@@ -13,6 +13,15 @@ export interface MRProvider {
   status: string
 }
 
+// Doctors who only consult by telehealth (MediRecords user ids, comma separated). MediRecords has no flag for this.
+const TELEHEALTH_ONLY = new Set(
+  (process.env.MEDIRECORDS_TELEHEALTH_ONLY_PROVIDER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+)
+
+export function providerOffersMode(providerId: string, mode: 'telehealth' | 'face-to-face'): boolean {
+  return mode === 'telehealth' || !TELEHEALTH_ONLY.has(providerId)
+}
+
 export async function getProviders(): Promise<MRProvider[]> {
   const cacheKey = `providers:${PRACTICE_ID}`
 

@@ -40,7 +40,7 @@ export function ProviderStep({ data, update, next, back }: StepProps) {
   const fetchProviders = () => {
     setLoading(true);
     setError(null);
-    fetch("/api/providers")
+    fetch(`/api/providers?mode=${data.consultationMode ?? ""}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((json) => setProviders(json.providers ?? []))
       .catch(() => setError("Couldn't load doctors. Please try again."))
