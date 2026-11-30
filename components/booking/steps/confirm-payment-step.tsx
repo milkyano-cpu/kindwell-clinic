@@ -72,6 +72,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
         serviceCategory: data.service,
         scheduleTime: data.slot,
         ...(data.duration ? { durationMinutes: data.duration } : {}),
+        ...(data.intakeRef ? { intakeRef: data.intakeRef } : {}),
       }),
     });
     if (!paymentRes.ok) throw new Error("Failed to create checkout session. Please try again.");
@@ -140,6 +141,8 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
               emergencyContactName: patient.emergencyContactName,
               emergencyContactPhone: patient.emergencyContactPhone,
               emergencyRelationshipCode: RELATIONSHIP_CODE_BY_LABEL[patient.emergencyRelationship] ?? 19,
+              medicareNumber: patient.medicareNumber.replace(/\s/g, "") || undefined,
+              ihiNumber: patient.ihiNumber.replace(/\s/g, "") || undefined,
             };
 
         const bookingRes = await fetch("/api/booking", {
@@ -153,6 +156,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
             ...(data.duration ? { duration: data.duration } : {}),
             ...(data.providerId ? { providerId: data.providerId } : {}),
             ...(suitabilityNotes ? { notes: suitabilityNotes } : {}),
+            ...(data.intakeRef ? { intakeRef: data.intakeRef } : {}),
             patient: patientPayload,
           }),
         });

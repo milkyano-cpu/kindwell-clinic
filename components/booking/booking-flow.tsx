@@ -11,6 +11,7 @@ import { DateTimeStep } from "./steps/date-time-step";
 import { PatientDetailsStep } from "./steps/patient-details-step";
 import { ReferringGPStep } from "./steps/referring-gp-step";
 import { QuestionnaireStep } from "./steps/questionnaire-step";
+import { IntakeStep } from "./steps/intake-step";
 import { ConfirmPaymentStep } from "./steps/confirm-payment-step";
 import { ConfirmedStep } from "./steps/confirmed-step";
 import type { ConsultationMode, ServiceType, StepId, StepProps } from "@/lib/booking/types";
@@ -25,11 +26,12 @@ const STEP_COMPONENTS: Record<StepId, ComponentType<StepProps>> = {
   "patient-details": PatientDetailsStep,
   "referring-gp": ReferringGPStep,
   questionnaire: QuestionnaireStep,
+  intake: IntakeStep,
   "confirm-payment": ConfirmPaymentStep,
   confirmed: ConfirmedStep,
 };
 
-const WIDE_STEPS: StepId[] = ["patient-details", "questionnaire"];
+const WIDE_STEPS: StepId[] = ["patient-details", "questionnaire", "intake"];
 
 interface BookingFlowProps {
   initialService?: ServiceType;

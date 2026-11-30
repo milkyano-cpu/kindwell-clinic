@@ -10,6 +10,8 @@ export interface BookingCheckoutParams {
   serviceCategory: ServiceCategory
   scheduleTime: string
   durationMinutes?: number
+  intakeFormId?: string
+  intakeSubmissionId?: string
 }
 
 export async function createBookingCheckoutSession(params: BookingCheckoutParams) {
@@ -27,6 +29,9 @@ export async function createBookingCheckoutSession(params: BookingCheckoutParams
       consultationMode: params.consultationMode,
       serviceCategory: params.serviceCategory,
       scheduleTime: params.scheduleTime,
+      ...(params.intakeSubmissionId && params.intakeFormId
+        ? { intakeFormId: params.intakeFormId, intakeSubmissionId: params.intakeSubmissionId }
+        : {}),
     },
     success_url: `${BASE_URL}/booking/confirmed?mode=${params.consultationMode}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${BASE_URL}/booking`,

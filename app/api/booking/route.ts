@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { withACL } from '@/lib/acl/with-acl'
-import { createPatient, createPatientAddress, createPatientRelationship, findPatientIdByEmail, findPatientIdByMobile, normalizeMobile, deletePatient } from '@/lib/medirecords/patients'
+import { createPatient, createPatientAddress, createPatientRelationship, createPatientSettings, findPatientIdByEmail, findPatientIdByMobile, normalizeMobile, deletePatient } from '@/lib/medirecords/patients'
 import { MediRecordsError } from '@/lib/medirecords/client'
 import { createAppointment, hasCompletedAppointment } from '@/lib/medirecords/appointments'
 import { isSlotTaken } from '@/lib/medirecords/availability'
 import { getFeeSchedule } from '@/lib/stripe/fee'
 import { logger } from '@/lib/logger'
 import { redis } from '@/lib/redis'
+import { getIntakeSubmission, submissionLink } from '@/lib/jotform'
 
 const IDEMPOTENCY_TTL = 1800 // 30 min — matches slot lock window (Stripe checkout minimum expiry)
 
@@ -64,6 +65,7 @@ const schema = z.object({
   duration: z.number().int().optional(),
   providerId: z.string().uuid().optional(),
   notes: z.string().optional(),
+  intakeRef: z.string().uuid().optional(),
   // Follow-up patients (already in MediRecords) only need email — all other fields optional
   patient: z.object({
     email: z.string().email().max(100).optional().or(z.literal('')),
@@ -80,8 +82,17 @@ const schema = z.object({
     emergencyContactName: z.string().min(1).optional(),
     emergencyContactPhone: z.string().min(1).optional(),
     emergencyRelationshipCode: z.number().int().min(1).optional(),
+    medicareNumber: z.string().regex(/^\d{11}$/).optional(),
+    ihiNumber: z.string().regex(/^\d{16}$/).optional(),
   }),
 })
+
+function ageOn(dob: string, now = new Date()): number {
+  const [y, m, d] = dob.split('-').map(Number)
+  let age = now.getFullYear() - y
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--
+  return age
+}
 
 export const POST = withACL(
   async (req, body: z.infer<typeof schema>) => {
@@ -90,6 +101,13 @@ export const POST = withACL(
     if (idempKey && redis) {
       const cached = await redis.get<object>(`idempotency:booking:${idempKey}`)
       if (cached) return NextResponse.json(cached, { status: 201 })
+    }
+
+    if (body.patient.dob && ageOn(body.patient.dob) < 18) {
+      return NextResponse.json(
+        { error: 'You must be 18 or older to book.', type: 'under_age' },
+        { status: 422 },
+      )
     }
 
     const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory, body.duration)
@@ -132,6 +150,7 @@ export const POST = withACL(
     }
 
     let patientId: string
+    let identifierFallback: string | null = null
 
     if (existingPatientId) {
       patientId = existingPatientId
@@ -195,7 +214,28 @@ export const POST = withACL(
         isFamily: false,
         isHeadOfFamily: false,
       })
+
+      if (p.medicareNumber || p.ihiNumber) {
+        try {
+          await createPatientSettings(patientId, {
+            medicareNo: p.medicareNumber?.slice(0, 10) ?? null,
+            medicareIRN: p.medicareNumber?.slice(10) ?? null,
+            ihiNo: p.ihiNumber ?? null,
+          })
+        } catch {
+          // Don't lose the slot over this: hand the numbers to the clinic in the appointment notes instead
+          identifierFallback = [
+            p.medicareNumber && `Medicare (incl. IRN): ${p.medicareNumber}`,
+            p.ihiNumber && `IHI: ${p.ihiNumber}`,
+          ].filter(Boolean).join('\n')
+          await logger.log({ event: 'booking.patient_settings_failed' })
+        }
+      }
     }
+
+    const intakeSubmissionId = body.intakeRef ? await getIntakeSubmission(body.intakeRef) : null
+    const notes = [body.notes, intakeSubmissionId && `Intake form: ${submissionLink(intakeSubmissionId)}`, identifierFallback]
+      .filter(Boolean).join('\n') || null
 
     const appointment = await createAppointment({
       patientId,
@@ -204,7 +244,7 @@ export const POST = withACL(
       appointmentStatus: 2,
       appointmentIntervalCode: fee.intervalCode,
       providerId: body.providerId ?? null,
-      notes: body.notes ?? null,
+      notes,
       allowDoubleBookingForPatient: false,
       allowDoubleBookingForProvider: false,
       emailReminder: true,

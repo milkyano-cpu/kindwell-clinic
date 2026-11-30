@@ -11,7 +11,7 @@ const NO_RESTORE = new Set<StepId>(["confirmed"]);
 const initialData: BookingData = {
   service: null, email: null, mobile: null, visitType: null, suitability: null, consultationMode: null, duration: null,
   providerId: null, providerName: null,
-  grossCents: null, slot: null, appointmentId: null, bookingKey: null, expiresAt: null, patient: null, referringGP: null, questionnaire: null,
+  grossCents: null, slot: null, appointmentId: null, bookingKey: null, expiresAt: null, patient: null, referringGP: null, questionnaire: null, intakeRef: null, intakeSubmitted: false,
 };
 
 interface Preset {
@@ -39,7 +39,7 @@ export function useBookingFlow(preset?: Preset) {
     ...(preset?.consultationMode ? { consultationMode: preset.consultationMode } : {}),
   }));
 
-  const steps: StepId[] = useMemo(() => getSteps(data.visitType ?? "initial"), [data.visitType]);
+  const steps: StepId[] = useMemo(() => getSteps(data.visitType ?? "initial", data.service), [data.visitType, data.service]);
 
   const [stepIndex, setStepIndex] = useState(() => {
     const skip = new Set<StepId>();
@@ -56,7 +56,7 @@ export function useBookingFlow(preset?: Preset) {
   useEffect(() => {
     const saved = readSession();
     if (saved) {
-      const savedSteps = getSteps(saved.data.visitType ?? "initial");
+      const savedSteps = getSteps(saved.data.visitType ?? "initial", saved.data.service);
       const savedStep = savedSteps[saved.stepIndex];
 
       let targetIndex = saved.stepIndex;

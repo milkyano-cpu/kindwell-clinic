@@ -6,7 +6,7 @@ export type StepId =
   | "service" | "first-visit" | "suitability"
   | "consultation-mode" | "provider" | "date-time"
   | "patient-details" | "referring-gp" | "questionnaire"
-  | "confirm-payment" | "confirmed";
+  | "intake" | "confirm-payment" | "confirmed";
 
 export type SuitabilityAnswers = Record<string, string | boolean>;
 
@@ -34,6 +34,8 @@ export interface BookingData {
   patient: PatientDetails | null;
   referringGP: ReferringGP | null;
   questionnaire: Record<string, string | boolean> | null;
+  intakeRef: string | null; // hidden Jotform field, ties the submission to this booking
+  intakeSubmitted: boolean;
 }
 
 export interface PatientDetails {

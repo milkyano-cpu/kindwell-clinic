@@ -16,7 +16,7 @@ async function request<T>(path: string, options?: RequestInit, baseUrl?: string)
     ...options,
     headers: {
       Authorization: `Bearer ${API_TOKEN}`,
-      'Content-Type': 'application/json',
+      ...(options?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...options?.headers,
     },
   })
@@ -37,6 +37,8 @@ export const mrClient = {
     request<T>(path, { method: 'POST', body: JSON.stringify(body) }, opts?.baseUrl),
   put: <T>(path: string, body: unknown, opts?: { baseUrl?: string }) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }, opts?.baseUrl),
+  upload: <T>(path: string, form: FormData) =>
+    request<T>(path, { method: 'POST', body: form }),
   delete: <T>(path: string, opts?: { baseUrl?: string }) =>
     request<T>(path, { method: 'DELETE' }, opts?.baseUrl),
 }

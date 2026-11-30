@@ -266,6 +266,11 @@ export function PricingSection() {
           </div>
         </div>
 
+        <p className="mt-8 mx-auto max-w-2xl px-6 text-center text-xs md:text-sm leading-5 text-muted-foreground">
+          Eligible Medicare cardholders may claim a rebate: $45.05 for a 10-minute appointment
+          and $87.10 for a 20-minute appointment.
+        </p>
+
         <p className="mt-8 px-6 text-center text-[14px] leading-6 text-primary md:hidden">
           Patients seeking both alternative medicine
           <br />

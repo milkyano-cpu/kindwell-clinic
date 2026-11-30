@@ -9,7 +9,7 @@ const faqs = [
   {
     question: "How much does Kindwell cost?",
     answer:
-      "Our pricing varies by service and consultation type. Most consultations are eligible for Medicare rebates, significantly reducing your out-of-pocket costs. Initial consultations start from $4.10 after Medicare rebates.",
+      "Our pricing varies by service and consultation type. Most consultations are eligible for Medicare rebates, significantly reducing your out-of-pocket costs. Eligible Medicare cardholders may claim a rebate of $45.05 for a 10-minute appointment or $87.10 for a 20-minute appointment.",
   },
   {
     question: "When is payment for the consultation taken?",
@@ -19,7 +19,7 @@ const faqs = [
   {
     question: "What are the ongoing costs for treatment?",
     answer:
-      "Ongoing costs depend on your individual treatment plan. Review consultations for existing patients start from $15.10 after Medicare rebates. We'll discuss all costs transparently during your consultation.",
+      "Ongoing costs depend on your individual treatment plan. Review consultations for existing patients are 10 minutes, and eligible Medicare cardholders may claim a $45.05 rebate. We'll discuss all costs transparently during your consultation.",
   },
   {
     question: "Who is Kindwell for?",

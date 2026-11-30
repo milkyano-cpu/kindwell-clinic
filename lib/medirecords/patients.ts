@@ -42,6 +42,17 @@ export async function createPatientRelationship(patientId: string, relationship:
   await mrClient.post(`/v1/patients/${patientId}/relationships`, relationship)
 }
 
+// Medicare and IHI live on the patient's settings record, not on the patient itself
+export interface MRPatientSettingsCreate {
+  medicareNo?: string | null
+  medicareIRN?: string | null
+  ihiNo?: string | null
+}
+
+export async function createPatientSettings(patientId: string, settings: MRPatientSettingsCreate): Promise<void> {
+  await mrClient.post(`/v1/patients/${patientId}/settings`, { patientId, ...settings })
+}
+
 export async function deletePatient(patientId: string): Promise<void> {
   await mrClient.delete(`/v1/patients/${patientId}`)
 }
