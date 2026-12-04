@@ -18,7 +18,13 @@ const TELEHEALTH_ONLY = new Set(
   (process.env.MEDIRECORDS_TELEHEALTH_ONLY_PROVIDER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
 )
 
+// Providers MediRecords lists that patients must not book, such as template accounts (comma separated ids)
+const HIDDEN = new Set(
+  (process.env.MEDIRECORDS_HIDDEN_PROVIDER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+)
+
 export function providerOffersMode(providerId: string, mode: 'telehealth' | 'face-to-face'): boolean {
+  if (HIDDEN.has(providerId)) return false
   return mode === 'telehealth' || !TELEHEALTH_ONLY.has(providerId)
 }
 
@@ -33,7 +39,7 @@ export async function getProviders(): Promise<MRProvider[]> {
   const res = await mrClient.get<MRPage<MRProvider>>(
     `/v1/practices/${PRACTICE_ID}/providers?status=Active&size=100`,
   )
-  const providers = (res.data ?? []).map(p => ({
+  const providers = (res.data ?? []).filter(p => !HIDDEN.has(p.id)).map(p => ({
     id: p.id,
     titleCode: p.titleCode,
     firstName: p.firstName,

@@ -16,18 +16,9 @@ const MODES: { value: ConsultationMode; label: string; desc: string }[] = [
   },
 ];
 
-const DURATIONS: { value: 10 | 15 | 20; label: string }[] = [
-  { value: 10, label: "10 minutes" },
-  { value: 15, label: "15 minutes" },
-  { value: 20, label: "20 minutes" },
-];
-
+// No duration choice: Klein (26 Nov) wants new patients on 20 min and follow-ups on 10, set by the server.
 export function ConsultationModeStep({ data, update, next, back }: StepProps) {
   const isSmokingCes = data.service === "smoking-cessation";
-  const showDurationPicker =
-    data.consultationMode === "telehealth" &&
-    data.service === "alternative-medicine" &&
-    data.visitType === "initial";
 
   // If user previously selected telehealth but switched service to smoking-ces, reset
   useEffect(() => {
@@ -40,11 +31,15 @@ export function ConsultationModeStep({ data, update, next, back }: StepProps) {
     update({ consultationMode: mode, duration: null });
   };
 
-  const canContinue = !!data.consultationMode && (!showDurationPicker || data.duration !== null);
+  const canContinue = !!data.consultationMode;
 
   return (
     <div className="space-y-6 text-center">
-      <div className="flex justify-center px-4">
+      <div className="flex flex-col items-center gap-2 px-4">
+        {/* No patient name here: anyone can type a phone number on this step (Davin asked for "Welcome back", 2 Dec) */}
+        <p className="text-lg font-semibold text-[#6E78FF]/80">
+          {data.visitType === "follow-up" ? "Welcome back." : "Welcome on board."}
+        </p>
         <h1 className="text-center text-[28px] font-bold leading-tight text-[#6E78FF] sm:text-4xl">
           How would you like to be seen?
         </h1>
@@ -87,27 +82,6 @@ export function ConsultationModeStep({ data, update, next, back }: StepProps) {
           );
         })}
       </div>
-
-      {showDurationPicker && (
-        <div className="space-y-3 text-left">
-          <p className="text-sm font-semibold text-center">Select consultation duration</p>
-          <div className="grid grid-cols-3 gap-3">
-            {DURATIONS.map((d) => (
-              <button
-                key={d.value}
-                onClick={() => update({ duration: d.value })}
-                className={`rounded-xl border py-3 text-sm font-medium transition-colors ${
-                  data.duration === d.value
-                    ? "border-[#6E78FF] bg-[#6E78FF]/10 text-[#6E78FF]"
-                    : "border-border hover:border-[#6E78FF]/50"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="flex justify-center">
         <Button

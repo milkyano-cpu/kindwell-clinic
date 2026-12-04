@@ -1,7 +1,7 @@
 import { mrClient } from './client'
 import type { MRPatient, MRPatientCreate } from './types'
 
-const IS_PROD = process.env.NODE_ENV === 'production'
+const IS_PROD = process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== '1'
 
 export async function createPatient(data: MRPatientCreate): Promise<MRPatient> {
   const payload: MRPatientCreate = IS_PROD ? data : {

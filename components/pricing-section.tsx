@@ -62,7 +62,7 @@ const inPersonCards: PricingCardData[] = [
     mode: "face-to-face",
     items: [
       {
-        duration: "15 minutes",
+        duration: "10 minutes",
         name: "Initial Consultation",
         patientType: "New Patients",
         price: "$59",
@@ -267,8 +267,10 @@ export function PricingSection() {
         </div>
 
         <p className="mt-8 mx-auto max-w-2xl px-6 text-center text-xs md:text-sm leading-5 text-muted-foreground">
-          Eligible Medicare cardholders may claim a rebate: $45.05 for a 10-minute appointment
+          Eligible Medicare cardholders may claim a rebate*: $45.05 for a 10-minute appointment
           and $87.10 for a 20-minute appointment.
+          <br />
+          <span className="text-[11px] md:text-xs">*Medicare rebate amounts as of December 2026. Medicare may change them.</span>
         </p>
 
         <p className="mt-8 px-6 text-center text-[14px] leading-6 text-primary md:hidden">

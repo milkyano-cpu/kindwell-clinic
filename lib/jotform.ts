@@ -1,7 +1,7 @@
 import { redis } from '@/lib/redis'
 
 const API_KEY = process.env.JOTFORM_API_KEY
-const IS_PROD = process.env.NODE_ENV === 'production'
+const IS_PROD = process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== '1'
 const TTL = 24 * 60 * 60 // a patient may fill the form, then come back later the same day to pay
 // Local dev without Redis only. On globalThis because Next dev bundles each API route with its own copy of this module.
 const devStore: Map<string, string> = ((globalThis as { __kindwellIntake?: Map<string, string> }).__kindwellIntake ??= new Map())
@@ -46,10 +46,11 @@ export function submissionLink(submissionId: string): string {
   return `https://www.jotform.com/submission/${submissionId}`
 }
 
-// shortcut: pdf-converter isn't in Jotform's official API docs (taken from a Jotform staff answer); if it breaks, staff still have the submission link in the appointment notes
+// generatePDF returns the submission as Jotform's standard PDF (tested 2 Dec on a test form; pdf-converter/fill-pdf
+// answered 400 "draw-pdf-answers" there). If it breaks, staff still have the submission link in the appointment notes.
 export async function downloadSubmissionPdf(formId: string, submissionId: string): Promise<Blob> {
   if (!API_KEY) throw new Error('JOTFORM_API_KEY missing')
-  const url = `https://api.jotform.com/pdf-converter/${formId}/fill-pdf?download=1&submissionID=${submissionId}`
+  const url = `https://api.jotform.com/generatePDF?formid=${formId}&submissionid=${submissionId}&download=1`
   const res = await fetch(url, { headers: { APIKEY: API_KEY }, cache: 'no-store' })
   if (!res.ok) throw new Error(`Jotform PDF ${res.status}`)
   const bytes = new Uint8Array(await res.arrayBuffer())

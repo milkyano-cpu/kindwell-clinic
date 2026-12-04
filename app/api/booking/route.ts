@@ -32,7 +32,6 @@ function resolveAppointmentTypeId(
   mode: 'telehealth' | 'face-to-face',
   appointmentType: 'initial' | 'follow-up',
   service: 'alternative-medicine' | 'smoking-cessation',
-  duration?: number,
 ): string {
   let key: string
 
@@ -43,9 +42,8 @@ function resolveAppointmentTypeId(
   } else {
     // initial
     if (mode === 'telehealth' && service === 'alternative-medicine') {
-      // Variable duration: 10, 15, or 20 min
-      const min = duration ?? 20
-      key = `MEDIRECORDS_APPT_TYPE_ALT_MED_TH_${min}`
+      // New patients are always 20 min (Klein, 26 Nov); the 10/15 min types are no longer offered
+      key = 'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_20'
     } else if (mode === 'face-to-face' && service === 'alternative-medicine') {
       key = 'MEDIRECORDS_APPT_TYPE_ALT_MED_F2F'
     } else {
@@ -64,7 +62,6 @@ const schema = z.object({
   consultationMode: z.enum(['telehealth', 'face-to-face']),
   appointmentType: z.enum(['initial', 'follow-up']),
   serviceCategory: z.enum(['alternative-medicine', 'smoking-cessation']),
-  duration: z.number().int().optional(),
   providerId: z.string().uuid().optional(),
   notes: z.string().optional(),
   intakeRef: z.string().uuid().optional(),
@@ -123,8 +120,8 @@ export const POST = withACL(
       )
     }
 
-    const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory, body.duration)
-    const appointmentTypeId = resolveAppointmentTypeId(body.consultationMode, body.appointmentType, body.serviceCategory, body.duration)
+    const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory)
+    const appointmentTypeId = resolveAppointmentTypeId(body.consultationMode, body.appointmentType, body.serviceCategory)
 
     const taken = await isSlotTaken({
       scheduleTime: body.scheduleTime,

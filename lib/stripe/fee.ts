@@ -22,7 +22,7 @@ const DURATION_TABLE: Record<string, number> = {
   'telehealth:follow-up:alternative-medicine':   10,
   'face-to-face:initial:alternative-medicine':   20,
   'face-to-face:follow-up:alternative-medicine': 10,
-  'face-to-face:initial:smoking-cessation':      15,
+  'face-to-face:initial:smoking-cessation':      10,
   'face-to-face:follow-up:smoking-cessation':    10,
 }
 

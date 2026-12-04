@@ -213,7 +213,7 @@ function DOBField({ value, error, onChange }: { value: string; error?: string; o
           />
         </PopoverContent>
       </Popover>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error ? <p className="text-xs text-red-600">{error}</p> : <p className="text-xs text-muted-foreground">You must be 18 or older to book.</p>}
     </div>
   );
 }
