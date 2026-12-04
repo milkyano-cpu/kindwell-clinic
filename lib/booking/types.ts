@@ -3,7 +3,7 @@ export type VisitType = "initial" | "follow-up";
 export type ConsultationMode = "telehealth" | "face-to-face";
 
 export type StepId =
-  | "service" | "first-visit" | "suitability"
+  | "service" | "first-visit" | "welcome" | "suitability"
   | "consultation-mode" | "provider" | "date-time"
   | "patient-details" | "referring-gp" | "questionnaire"
   | "intake" | "confirm-payment" | "confirmed";

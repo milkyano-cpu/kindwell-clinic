@@ -4,6 +4,7 @@ import { useBookingFlow } from "@/hooks/use-booking-flow";
 import { ProgressStepper } from "./progress-stepper";
 import { ServiceStep } from "./steps/service-step";
 import { FirstVisitStep } from "./steps/first-visit-step";
+import { WelcomeStep } from "./steps/welcome-step";
 import { SuitabilityCheckStep } from "./steps/suitability-check-step";
 import { ConsultationModeStep } from "./steps/consultation-mode-step";
 import { ProviderStep } from "./steps/provider-step";
@@ -19,6 +20,7 @@ import type { ConsultationMode, ServiceType, StepId, StepProps } from "@/lib/boo
 const STEP_COMPONENTS: Record<StepId, ComponentType<StepProps>> = {
   service: ServiceStep,
   "first-visit": FirstVisitStep,
+  welcome: WelcomeStep,
   suitability: SuitabilityCheckStep,
   "consultation-mode": ConsultationModeStep,
   provider: ProviderStep,

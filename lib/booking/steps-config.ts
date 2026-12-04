@@ -2,7 +2,7 @@ import type { ServiceType, StepId, VisitType } from "./types";
 import { intakeFormFor } from "./intake-config";
 
 export function getSteps(visitType: VisitType, service?: ServiceType | null): StepId[] {
-  const steps: StepId[] = ["service", "first-visit"];
+  const steps: StepId[] = ["service", "first-visit", "welcome"];
   // if (visitType === "initial") steps.push("suitability");
   steps.push("consultation-mode", "provider", "date-time");
   if (visitType !== "follow-up") steps.push("patient-details");

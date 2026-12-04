@@ -35,11 +35,7 @@ export function ConsultationModeStep({ data, update, next, back }: StepProps) {
 
   return (
     <div className="space-y-6 text-center">
-      <div className="flex flex-col items-center gap-2 px-4">
-        {/* Davin and Klein, 2 Dec: "Welcome back, <name>" for returning patients, "Welcome on board" for new ones */}
-        <p className="text-lg font-semibold text-[#6E78FF]/80">
-          {data.visitType === "follow-up" ? (data.firstName ? `Welcome back, ${data.firstName}.` : "Welcome back.") : "Welcome on board."}
-        </p>
+      <div className="flex justify-center px-4">
         <h1 className="text-center text-[28px] font-bold leading-tight text-[#6E78FF] sm:text-4xl">
           How would you like to be seen?
         </h1>
