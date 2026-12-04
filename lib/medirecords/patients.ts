@@ -75,3 +75,14 @@ export async function findPatientIdByMobile(mobile: string): Promise<string | nu
   )
   return results[0]?.id ?? null
 }
+
+/** First name for a greeting; null if MediRecords doesn't return one. */
+export async function getPatientFirstName(patientId: string): Promise<string | null> {
+  try {
+    const p = await mrClient.get<{ firstName?: string | null }>(`/v1/patients/${patientId}`)
+    // non-production patients carry a _TEST_ prefix (createPatient), never shown in a greeting
+    return p.firstName?.replace(/^_TEST_/, '').trim() || null
+  } catch {
+    return null
+  }
+}

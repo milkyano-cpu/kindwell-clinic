@@ -21,6 +21,7 @@ export interface BookingData {
   email: string | null;
   mobile: string | null;
   visitType: VisitType | null;
+  firstName?: string | null; // returning patients only, from MediRecords, for the greeting
   suitability: SuitabilityAnswers | null;
   consultationMode: ConsultationMode | null;
   duration: 5 | 10 | 15 | 20 | null;

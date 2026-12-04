@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { findPatientIdByEmail, findPatientIdByMobile } from '@/lib/medirecords/patients'
+import { findPatientIdByEmail, findPatientIdByMobile, getPatientFirstName } from '@/lib/medirecords/patients'
 import { hasCompletedAppointment } from '@/lib/medirecords/appointments'
 import { checkRateLimit } from '@/lib/acl/rate-limit'
 import { MediRecordsError } from '@/lib/medirecords/client'
@@ -32,7 +32,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ visitType: 'initial' })
     }
     const isReturning = await hasCompletedAppointment(patientId, service)
-    return NextResponse.json({ visitType: isReturning ? 'follow-up' : 'initial' })
+    // shortcut: greets returning patients by first name for the demo; before going live, only reveal the name
+    // after the visitor proves they own the mobile/email (otherwise anyone can look up a patient by phone number)
+    const firstName = isReturning ? await getPatientFirstName(patientId) : null
+    return NextResponse.json({ visitType: isReturning ? 'follow-up' : 'initial', firstName })
   } catch (err) {
     if (err instanceof MediRecordsError) {
       console.error('[patient-status] MediRecords error', { status: err.status, body: err.body })

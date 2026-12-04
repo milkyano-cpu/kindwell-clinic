@@ -50,7 +50,7 @@ const prices = {
 }
 
 const state = {
-  patients: [{ id: RETURNING.id, firstName: '_TEST_Returning', lastName: '_TEST_Patient', email: RETURNING.email, mobilePhone: RETURNING.mobile }],
+  patients: [{ id: RETURNING.id, firstName: 'Jamie', lastName: 'Taylor', email: RETURNING.email, mobilePhone: RETURNING.mobile }],
   appointments: [{ id: crypto.randomUUID(), practiceId: PRACTICE, patientId: RETURNING.id, appointmentTypeId: TYPE(4), scheduleTime: '2026-10-01T10:00', appointmentStatus: 7, providerId: providers[0].id, notes: null }],
   settings: [], addresses: [], relationships: [], correspondence: [], sessions: [], requests: [],
 }
@@ -199,6 +199,10 @@ const server = http.createServer(async (req, res) => {
     const rec = { id: crypto.randomUUID(), patientId: m[1], ...body }
     state[m[2]].push(rec)
     return json(res, 201, rec)
+  }
+  if ((m = path.match(/^\/v1\/patients\/([0-9a-f-]{36})$/)) && req.method === 'GET') {
+    const p = state.patients.find(x => x.id === m[1])
+    return p ? json(res, 200, p) : json(res, 404, { error: 'not found' })
   }
   if ((m = path.match(/^\/v1\/patients\/([0-9a-f-]{36})$/)) && req.method === 'DELETE') {
     state.patients = state.patients.filter(p => p.id !== m[1])

@@ -33,13 +33,14 @@ export function FirstVisitStep({ data, update, next, back }: StepProps) {
       const params = new URLSearchParams({ mobile: cleanMobile, email, service: data.service! });
       const res = await fetch(`/api/patient-status?${params}`);
       if (!res.ok) throw new Error();
-      const result = await res.json() as { visitType: "initial" | "follow-up" };
+      const result = await res.json() as { visitType: "initial" | "follow-up"; firstName?: string | null };
       const mobileChanged = data.mobile !== null && data.mobile !== cleanMobile;
       const emailChanged = data.email !== null && data.email !== email;
       update({
         mobile: cleanMobile,
         email,
         visitType: result.visitType,
+        firstName: result.firstName ?? null,
         duration: null,
         patient: (mobileChanged || emailChanged) ? null : data.patient,
       });
