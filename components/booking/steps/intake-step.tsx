@@ -40,13 +40,19 @@ export function IntakeStep({ data, update, next, back }: StepProps) {
     setChecking(true);
     setError(null);
     try {
-      const res = await fetch("/api/intake", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intakeRef: ref, serviceCategory: data.service }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
+      // Jotform can take a few seconds to make a fresh submission visible to its API, so retry a "not found"
+      let res: Response | undefined;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (attempt) await new Promise((r) => setTimeout(r, 2500));
+        res = await fetch("/api/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ intakeRef: ref, serviceCategory: data.service }),
+        });
+        if (res.status !== 404) break;
+      }
+      if (!res!.ok) {
+        const body = await res!.json().catch(() => ({}));
         throw new Error(body?.error ?? "We couldn't confirm your form. Please try again.");
       }
       update({ intakeSubmitted: true });
