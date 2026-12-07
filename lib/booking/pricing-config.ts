@@ -9,7 +9,7 @@ export const pricingConfig: Record<ConsultationMode, Record<ServiceType, Record<
       "follow-up": { durationMinutes: 10 },
     },
     "smoking-cessation": {
-      initial:     { durationMinutes: 15 },
+      initial:     { durationMinutes: 10 },
       "follow-up": { durationMinutes: 10 },
     },
   },
@@ -19,7 +19,7 @@ export const pricingConfig: Record<ConsultationMode, Record<ServiceType, Record<
       "follow-up": { durationMinutes: 10 },
     },
     "smoking-cessation": {
-      initial:     { durationMinutes: 15 },
+      initial:     { durationMinutes: 10 },
       "follow-up": { durationMinutes: 10 },
     },
   },
