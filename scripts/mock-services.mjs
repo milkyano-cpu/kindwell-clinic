@@ -41,6 +41,19 @@ const productNames = {
   price_smk_f2f_fu: 'Smoking Cessation · Follow-up',
 }
 const TYPE = (n) => `aaaaaaaa-0000-4000-8000-00000000000${n}`
+// Same names and lengths as Kindwell's real MediRecords appointment types (read 8 Dec); ids match scripts/demo.env
+const appointmentTypes = [
+  [1, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 10], [2, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 15],
+  [3, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 20], [4, 'Initial Consultation (Alternative Medicine) FACE TO FACE', 20],
+  [5, 'Initial Consultation (Smoking Cessation) FACE TO FACE', 15], [6, 'Review Consultation (Alternative Medicine) TELEHEALTH', 10],
+  [7, 'Review Consultation (Alternative Medicine) FACE TO FACE', 10], [8, 'Review Consultation (Smoking Cessation) FACE TO FACE', 10],
+].map(([n, name, min]) => ({ id: TYPE(n), name, duration: `${min} minutes`, activeStatus: 1 }))
+// How Kindwell would set doctors up in MediRecords: types a doctor's sessions exclude.
+// Dr Kwan Lee: telehealth only, 10-minute consults. Dr Goh: 20-minute new patients.
+const excludedTypes = {
+  '520e6118-efa8-4dbf-b139-4c1515b438f4': [2, 3, 4, 5, 7, 8].map(TYPE),
+  '717e93e3-2412-4dcd-9b1f-92ed88b28c5e': [1, 2].map(TYPE),
+}
 const RETURNING = { id: '22222222-2222-4222-8222-000000000001', email: 'returning.test@example.com', mobile: '0400000099' }
 
 const prices = {
@@ -161,9 +174,9 @@ const server = http.createServer(async (req, res) => {
   if (path.endsWith('/regular-sessions')) {
     const userId = url.searchParams.get('userId')
     const hours = userId ? telehealthHours[userId] ?? [] : Object.values(telehealthHours).flat()
-    return json(res, 200, { data: hours.map(h => ({ id: crypto.randomUUID(), userId, ...h, startDate: '2026-01-01', endDate: '2027-12-31' })) })
+    return json(res, 200, { data: hours.map(h => ({ id: crypto.randomUUID(), userId, ...h, startDate: '2026-01-01', endDate: '2027-12-31', excludedTypes: (excludedTypes[userId] ?? []).map(id => ({ id })) })) })
   }
-  if (path.endsWith('/appointment-types')) return json(res, 200, { data: [] })
+  if (path.endsWith('/appointment-types')) return json(res, 200, { data: appointmentTypes })
   if (path === `/v1/practices/${PRACTICE}/appointments` && req.method === 'GET') {
     const q = url.searchParams
     const data = state.appointments.filter(a =>

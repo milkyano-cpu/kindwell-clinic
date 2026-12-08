@@ -270,7 +270,7 @@ export function PricingSection() {
           Eligible Medicare cardholders may claim a rebate*: $45.05 for a 10-minute appointment
           and $87.10 for a 20-minute appointment.
           <br />
-          <span className="text-[11px] md:text-xs">*Medicare rebate amounts as of December 2026. Medicare may change them.</span>
+          <span className="text-[11px] md:text-xs">*Medicare rebate amounts as of 2027. Medicare may change them.</span>
         </p>
 
         <p className="mt-8 px-6 text-center text-[14px] leading-6 text-primary md:hidden">

@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { withACL } from '@/lib/acl/with-acl'
 import { getAvailableDatesForMonth } from '@/lib/medirecords/availability'
-import { getFeeSchedule } from '@/lib/stripe/fee'
+import { resolveBookingType } from '@/lib/medirecords/booking-types'
 
 const querySchema = z.object({
   year: z.string().regex(/^\d{4}$/).transform(Number),
@@ -23,13 +23,14 @@ export const GET = withACL(
       return NextResponse.json({ error: result.error.flatten() }, { status: 400 })
     }
 
-    const { year, month, mode, type, service, duration, providerId } = result.data
-    const fee = getFeeSchedule(mode, type, service, duration)
+    const { year, month, mode, type, service, providerId } = result.data
+    const booking = await resolveBookingType(service, mode, type, providerId)
+    if (!booking) return NextResponse.json({ availableDates: [] })
 
     const availableDates = await getAvailableDatesForMonth({
       year,
       month,
-      durationMinutes: fee.durationMinutes,
+      durationMinutes: booking.durationMinutes,
       providerId,
     })
 

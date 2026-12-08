@@ -81,7 +81,8 @@ export function DateTimeStep({ data, update, next, back }: StepProps) {
       .then((r) => (r.ok ? r.json() : Promise.reject(r.statusText)))
       .then((json) => {
         setSlots(json.slots ?? []);
-        if (json.fee?.grossCents != null) update({ grossCents: json.fee.grossCents });
+        // Length comes from the doctor's MediRecords appointment type; keep it for the confirm page
+        if (json.fee?.grossCents != null) update({ grossCents: json.fee.grossCents, duration: json.fee.durationMinutes });
       })
       .catch(() => setSlotsError("Couldn't load slots. Please try another date."))
       .finally(() => setLoadingSlots(false));

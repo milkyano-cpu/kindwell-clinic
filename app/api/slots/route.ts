@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { withACL } from '@/lib/acl/with-acl'
 import { getAvailableSlots } from '@/lib/medirecords/availability'
-import { getFeeSchedule, getGrossCents } from '@/lib/stripe/fee'
+import { getGrossCents } from '@/lib/stripe/fee'
+import { resolveBookingType } from '@/lib/medirecords/booking-types'
 
 const querySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
@@ -22,18 +23,20 @@ export const GET = withACL(
       return NextResponse.json({ error: result.error.flatten() }, { status: 400 })
     }
 
-    const { date, mode, type, service, duration, providerId } = result.data
-    const fee = getFeeSchedule(mode, type, service, duration)
+    const { date, mode, type, service, providerId } = result.data
+    // Slot length comes from the doctor's MediRecords appointment type, not from the browser
+    const booking = await resolveBookingType(service, mode, type, providerId)
+    if (!booking) return NextResponse.json({ date, slots: [], fee: null })
 
     const [slots, grossCents] = await Promise.all([
-      getAvailableSlots({ date, durationMinutes: fee.durationMinutes, providerId }),
-      getGrossCents(mode, type, service, fee.durationMinutes),
+      getAvailableSlots({ date, durationMinutes: booking.durationMinutes, providerId }),
+      getGrossCents(mode, type, service, booking.priceDurationMinutes),
     ])
 
     return NextResponse.json({
       date,
       slots, // { time: string; available: boolean }[]
-      fee: { grossCents, durationMinutes: fee.durationMinutes },
+      fee: { grossCents, durationMinutes: booking.durationMinutes },
     })
   },
   { rateLimit: 'default' },

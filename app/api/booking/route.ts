@@ -6,6 +6,7 @@ import { MediRecordsError } from '@/lib/medirecords/client'
 import { createAppointment, hasCompletedAppointment } from '@/lib/medirecords/appointments'
 import { isSlotTaken } from '@/lib/medirecords/availability'
 import { getFeeSchedule } from '@/lib/stripe/fee'
+import { resolveBookingType } from '@/lib/medirecords/booking-types'
 import { logger } from '@/lib/logger'
 import { redis } from '@/lib/redis'
 import { getIntakeSubmission, submissionLink } from '@/lib/jotform'
@@ -28,34 +29,6 @@ const TITLE_CODES: Record<string, number> = {
 }
 
 
-function resolveAppointmentTypeId(
-  mode: 'telehealth' | 'face-to-face',
-  appointmentType: 'initial' | 'follow-up',
-  service: 'alternative-medicine' | 'smoking-cessation',
-): string {
-  let key: string
-
-  if (appointmentType === 'follow-up') {
-    const modeKey = mode === 'telehealth' ? 'TH' : 'F2F'
-    const svcKey = service === 'alternative-medicine' ? 'ALT_MED' : 'SMK_CES'
-    key = `MEDIRECORDS_APPT_TYPE_${svcKey}_${modeKey}_FU`
-  } else {
-    // initial
-    if (mode === 'telehealth' && service === 'alternative-medicine') {
-      // New patients are always 20 min (Klein, 26 Nov); the 10/15 min types are no longer offered
-      key = 'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_20'
-    } else if (mode === 'face-to-face' && service === 'alternative-medicine') {
-      key = 'MEDIRECORDS_APPT_TYPE_ALT_MED_F2F'
-    } else {
-      // smoking-cessation initial (only F2F offered)
-      key = 'MEDIRECORDS_APPT_TYPE_SMK_CES_F2F'
-    }
-  }
-
-  const val = process.env[key]
-  if (!val) throw new Error(`Missing env: ${key}`)
-  return val
-}
 
 const schema = z.object({
   scheduleTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Format: YYYY-MM-DDTHH:mm'),
@@ -120,8 +93,16 @@ export const POST = withACL(
       )
     }
 
-    const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory)
-    const appointmentTypeId = resolveAppointmentTypeId(body.consultationMode, body.appointmentType, body.serviceCategory)
+    // Appointment type and length follow the doctor's set-up in MediRecords
+    const booking = await resolveBookingType(body.serviceCategory, body.consultationMode, body.appointmentType, body.providerId)
+    if (!booking) {
+      return NextResponse.json(
+        { error: "This doctor doesn't offer this consultation. Please pick another doctor.", type: 'provider_type' },
+        { status: 422 },
+      )
+    }
+    const fee = getFeeSchedule(body.consultationMode, body.appointmentType, body.serviceCategory, booking.durationMinutes)
+    const appointmentTypeId = booking.appointmentTypeId
 
     const taken = await isSlotTaken({
       scheduleTime: body.scheduleTime,

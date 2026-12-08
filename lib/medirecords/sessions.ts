@@ -10,6 +10,7 @@ export interface MRRegularSession {
   startTime: string // "HH:MM"
   endTime: string   // "HH:MM"
   startDate: string // "YYYY-MM-DD"
+  excludedTypes?: { id: string }[] | null // appointment types this session doesn't take
   endDate: string   // "YYYY-MM-DD"
 }
 

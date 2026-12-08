@@ -98,6 +98,18 @@ const APPT_TYPE_INFO: Record<string, AppointmentTypeInfo> = {
   MEDIRECORDS_APPT_TYPE_SMK_CES_F2F_FU: { service: 'smoking-cessation', type: 'follow-up', mode: 'face-to-face' },
 }
 
+/** Configured appointment types for this service, mode and visit, standard length first (e.g. telehealth initial 20, 15, 10). */
+export function appointmentTypeCandidates(
+  service: AppointmentTypeInfo['service'],
+  mode: AppointmentTypeInfo['mode'],
+  type: AppointmentTypeInfo['type'],
+): (AppointmentTypeInfo & { id: string })[] {
+  return Object.entries(APPT_TYPE_INFO)
+    .filter(([key, info]) => process.env[key] && info.service === service && info.mode === mode && info.type === type)
+    .map(([key, info]) => ({ ...info, id: process.env[key]! }))
+    .sort((a, b) => (b.durationMinutes ?? 0) - (a.durationMinutes ?? 0))
+}
+
 export function appointmentTypeInfo(appointmentTypeId: string): AppointmentTypeInfo | null {
   const key = Object.keys(APPT_TYPE_INFO).find(k => process.env[k] === appointmentTypeId)
   return key ? APPT_TYPE_INFO[key] : null
