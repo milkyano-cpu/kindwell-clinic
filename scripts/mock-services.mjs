@@ -57,7 +57,7 @@ const excludedTypes = {
 const RETURNING = { id: '22222222-2222-4222-8222-000000000001', email: 'returning.test@example.com', mobile: '0400000099' }
 
 const prices = {
-  price_alt_th_init_10: 5900, price_alt_th_init_15: 7900, price_alt_th_init_20: 8900,
+  price_alt_th_init_10: 8900, price_alt_th_init_15: 8900, price_alt_th_init_20: 8900,
   price_alt_f2f_init: 11900, price_alt_th_fu: 5900, price_alt_f2f_fu: 5900,
   price_smk_f2f_init: 5900, price_smk_f2f_fu: 4900,
 }
