@@ -24,7 +24,23 @@ const faqs = [
   {
     question: "Who is Kindwell for?",
     answer:
-      "Kindwell is for anyone seeking alternative healthcare solutions, including medicinal cannabis treatment and smoking cessation support. Our qualified practitioners assess each patient individually to ensure appropriate care.",
+      "Kindwell supports patients who want to explore alternative treatment options, as well as people looking for support to quit smoking. Every patient receives an individual assessment, and treatment is only recommended where it’s clinically appropriate. Consultations are available face-to-face or by telehealth.",
+  },
+  // Davin (Kindwell), 8 Dec: new FAQ answers, text as sent
+  {
+    question: "Do I need a referral?",
+    answer:
+      "No referral is required to book with Kindwell. However, a recent health summary from your GP is helpful, as it gives your doctor a fuller picture of your medical history. To get started, simply book a consultation online.",
+  },
+  {
+    question: "Can I claim a Medicare rebate?",
+    answer:
+      "Yes. Eligible Medicare cardholders can claim a rebate on their consultation fee. After the rebate, for example, an initial Alternative Medicine consultation comes to $31.90. Medicare reviews rebate amounts each year, so these figures may change. Different eligibility rules apply to telehealth appointments, and our team is happy to confirm whether you qualify.",
+  },
+  {
+    question: "Can I use my preferred pharmacy?",
+    answer:
+      "Yes. Your prescription is issued electronically, so you can fill it at any pharmacy you choose. If you need your script token sent to another pharmacy, we’ll arrange this at no charge.",
   },
   {
     question:
