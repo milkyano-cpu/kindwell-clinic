@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
-// Services / Medical Team / About Us have no pages yet, so they are plain text (Raihan, 16 Dec)
+// Services has no page yet, so it is plain text; About Us + Medical Team removed (Davin, 16 Dec call)
 // Same-page section links: scroll every click, even when the URL already has that #hash
 function jumpTo(e: React.MouseEvent, id: string, after?: () => void) {
   after?.();
@@ -108,17 +108,11 @@ export function Header() {
               Services
             </span>
 
-            <span className={`${navLinkClass} cursor-default`}>
-              Medical Team
-            </span>
 
             <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing")} className={navLinkClass}>
               Pricing
             </Link>
 
-            <span className={`${navLinkClass} cursor-default`}>
-              About Us
-            </span>
 
             <Link href="/#faq" onClick={(e) => jumpTo(e, "faq")} className={navLinkClass}>
               FAQ's
@@ -142,9 +136,7 @@ export function Header() {
                   <nav className="flex flex-col p-6 space-y-5">
                     <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works", () => setOpen(false))}>How it works</Link>
                     <span>Services</span>
-                    <span>Medical Team</span>
                     <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing", () => setOpen(false))}>Pricing</Link>
-                    <span>About Us</span>
                     <Link href="/#faq" onClick={(e) => jumpTo(e, "faq", () => setOpen(false))}>FAQ's</Link>
 
                     <Button className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">

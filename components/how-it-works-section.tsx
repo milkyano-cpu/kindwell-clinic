@@ -43,10 +43,10 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="py-24 scroll-mt-[81px]"
+      className="pt-40 pb-40 scroll-mt-[81px]"
       style={{
         background:
-          "#6E78FF",
+          "linear-gradient(180deg, #FFFFFF 0%, #6E78FF 9%, #6E78FF 88%, #E6F4D3 100%)",
       }}
     >
       <div className="container mx-auto px-4">
