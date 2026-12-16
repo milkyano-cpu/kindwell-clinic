@@ -5,33 +5,33 @@ import { Phone, Shield, Users, Award, Heart } from "lucide-react";
 export function HeroSection() {
   return (
     <section className="relative pt-20 pb-36 lg:pt-28 lg:pb-52 overflow-hidden">
-      {/* Background Image */}
+      {/* Hero video (Devid's stock video, Davin 10 Dec: "Top banner - video"), darkened so the text reads */}
       <div className="absolute inset-0 z-0">
-        <img
-          src="/medical-pattern.png"
-          alt=""
-          className="w-full h-full object-cover"
-        />
-        {/* Beach background asked for in the 8 Dec meeting; shortcut: placeholder image, swap for the stock/generated beach shot */}
-        <img
-          src="/hero-beach.jpg"
-          alt=""
-          className="absolute inset-x-0 bottom-0 h-3/5 w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
-        />
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="/hero-poster.jpg"
+          className="h-full w-full object-cover"
+        >
+          <source src="/hero.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/60" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center flex flex-col justify-center items-center">
 
         {/* Desktop */}
-        <h1 className="hidden md:block text-6xl font-bold text-primary mb-6 leading-tight">
+        <h1 className="hidden md:block text-6xl font-bold text-white mb-6 drop-shadow leading-tight">
           Your Wellness Journey
           <br />
           Starts <span className="text-secondary italic font-normal">Today</span>
         </h1>
 
         {/* Mobile */}
-        <h1 className="block md:hidden text-5xl font-bold text-primary mb-6 leading-tight">
+        <h1 className="block md:hidden text-5xl font-bold text-white mb-6 drop-shadow leading-tight">
           Your Wellness
           <br />
           Journey Starts
@@ -39,7 +39,7 @@ export function HeroSection() {
           <span className="text-secondary italic font-normal">Today</span>
         </h1>
 
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
             Kindwell offers affordable, compassionate care from qualified
             professionals - in person or online.
           </p>
@@ -47,7 +47,7 @@ export function HeroSection() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-3 w-full max-w-3xl">
             <Button
               variant="outline"
-              className="h-14 text-lg font-semibold bg-transparent border-2 border-primary text-primary flex-1 rounded-xl"
+              className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white flex-1 rounded-xl"
             >
               <Phone className="w-5 h-5 mr-2" />
               Call Us
@@ -62,7 +62,7 @@ export function HeroSection() {
           </div>
 
           <div className="mt-2 text-center">
-            <span className="text-sm italic text-gray-400">
+            <span className="text-sm italic text-white/70">
               125+ Satisfied Customers
             </span>
           </div>
