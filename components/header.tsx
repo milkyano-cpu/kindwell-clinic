@@ -91,7 +91,7 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-12">
-            <Link href="/how-it-works" className={navLinkClass}>
+            <Link href="/#how-it-works" className={navLinkClass}>
               How it works
             </Link>
 
@@ -103,7 +103,7 @@ export function Header() {
               Medical Team
             </Link>
 
-            <Link href="/pricing" className={navLinkClass}>
+            <Link href="/#pricing" className={navLinkClass}>
               Pricing
             </Link>
 
@@ -111,7 +111,7 @@ export function Header() {
               About Us
             </Link>
 
-            <Link href="/faq" className={navLinkClass}>
+            <Link href="/#faq" className={navLinkClass}>
               FAQ's
             </Link>
           <Button asChild className="bg-[#FF8D54] hover:bg-[#FF8D54]/90 rounded-xl h-8 ml-4">
@@ -131,12 +131,12 @@ export function Header() {
               {open && (
                 <div className="absolute left-0 top-full z-50 h-[calc(100vh-100%)] w-full overflow-y-auto bg-white shadow-xl md:hidden">
                   <nav className="flex flex-col p-6 space-y-5">
-                    <Link href="/how-it-works">How it works</Link>
+                    <Link href="/#how-it-works">How it works</Link>
                     <Link href="/services">Services</Link>
                     <Link href="/medical-team">Medical Team</Link>
-                    <Link href="/pricing">Pricing</Link>
+                    <Link href="/#pricing">Pricing</Link>
                     <Link href="/about">About Us</Link>
-                    <Link href="/faq">FAQ's</Link>
+                    <Link href="/#faq">FAQ's</Link>
 
                     <Button className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">
                       <Link href="/booking">Book Now</Link>
