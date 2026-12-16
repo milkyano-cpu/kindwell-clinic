@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
+// Services / Medical Team / About Us have no pages yet, so they are plain text (Raihan, 16 Dec)
 // Same-page section links: scroll every click, even when the URL already has that #hash
 function jumpTo(e: React.MouseEvent, id: string, after?: () => void) {
   after?.();
@@ -103,21 +104,21 @@ export function Header() {
               How it works
             </Link>
 
-            <Link href="/services" className={navLinkClass}>
+            <span className={`${navLinkClass} cursor-default`}>
               Services
-            </Link>
+            </span>
 
-            <Link href="/medical-team" className={navLinkClass}>
+            <span className={`${navLinkClass} cursor-default`}>
               Medical Team
-            </Link>
+            </span>
 
             <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing")} className={navLinkClass}>
               Pricing
             </Link>
 
-            <Link href="/about" className={navLinkClass}>
+            <span className={`${navLinkClass} cursor-default`}>
               About Us
-            </Link>
+            </span>
 
             <Link href="/#faq" onClick={(e) => jumpTo(e, "faq")} className={navLinkClass}>
               FAQ's
@@ -140,10 +141,10 @@ export function Header() {
                 <div className="absolute left-0 top-full z-50 h-[calc(100vh-100%)] w-full overflow-y-auto bg-white shadow-xl md:hidden">
                   <nav className="flex flex-col p-6 space-y-5">
                     <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works", () => setOpen(false))}>How it works</Link>
-                    <Link href="/services">Services</Link>
-                    <Link href="/medical-team">Medical Team</Link>
+                    <span>Services</span>
+                    <span>Medical Team</span>
                     <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing", () => setOpen(false))}>Pricing</Link>
-                    <Link href="/about">About Us</Link>
+                    <span>About Us</span>
                     <Link href="/#faq" onClick={(e) => jumpTo(e, "faq", () => setOpen(false))}>FAQ's</Link>
 
                     <Button className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">
