@@ -144,10 +144,6 @@ export function Footer() {
             Copyright © 2024 Kindwell Clinic. All rights reserved. ·{" "}
             <a href="/terms" className="underline underline-offset-2 hover:text-gray-700">
               Terms and conditions
-            </a>{" "}
-            ·{" "}
-            <a href="/privacy" className="underline underline-offset-2 hover:text-gray-700">
-              Privacy policy
             </a>
           </p>
         </div>

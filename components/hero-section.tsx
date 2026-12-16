@@ -1,4 +1,3 @@
-import { ContactButton } from "@/components/contact-button";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Phone, Shield, Users, Award, Heart } from "lucide-react";
@@ -18,8 +17,7 @@ export function HeroSection() {
         >
           <source src="/hero.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/40" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-white" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/60" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
@@ -52,10 +50,10 @@ export function HeroSection() {
               variant="outline"
               className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white flex-1 rounded-xl"
             >
-              <ContactButton>
+              <a href="tel:0399896930">
                 <Phone className="w-5 h-5 mr-2" />
                 Call Us
-              </ContactButton>
+              </a>
             </Button>
 
             <Button

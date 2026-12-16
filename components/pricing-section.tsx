@@ -197,7 +197,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
 
       <a
         href={`/booking?service=${service.id}&mode=${mode}`}
-        className="mt-8 block rounded-full bg-[#FF8D54] py-4 text-center text-lg font-semibold text-white shadow-[0_10px_28px_-10px_rgba(255,141,84,0.9)] transition-[background-color,transform,box-shadow] duration-300 ease-out hover:bg-[#FF8D54]/90 hover:shadow-[0_14px_34px_-10px_rgba(255,141,84,1)] active:scale-[0.98]"
+        className="mt-8 block rounded-full bg-[#C4501E] py-4 text-center text-lg text-white transition-[background-color,transform] duration-300 ease-out hover:bg-[#A9441A] active:scale-[0.98]"
       >
         {initial ? "Book now" : "Book review"}
       </a>
@@ -211,12 +211,17 @@ export function PricingSection() {
     "alternative-medicine": "face-to-face",
     "smoking-cessation": "face-to-face",
   } as Record<ServiceType, ConsultationMode>);
+  const anyF2F = Object.values(modes).includes("face-to-face");
 
   return (
     <MotionConfig reducedMotion="user">
     <section id="pricing" className="scroll-mt-[81px] bg-[#FBF3EE] py-16 md:py-24">
       <div className="container mx-auto max-w-6xl px-4">
-        <h2 className="text-4xl font-bold text-[#1F2937] md:text-5xl">Transparent consultation pricing</h2>
+        <h2 className="text-4xl text-[#1F2937] md:text-6xl">Consultation fees</h2>
+        <p className="mt-3 max-w-4xl text-base text-[#4B5563] md:text-xl">
+          Choose face to face or telehealth for each service. See what you pay on the day and what it costs you after
+          your Medicare rebate.*
+        </p>
 
         {SERVICES.map((service) => (
           <div key={service.id} className="mt-12 md:mt-16">
@@ -231,6 +236,12 @@ export function PricingSection() {
             </div>
           </div>
         ))}
+
+        <p className="mt-10 max-w-3xl text-sm text-[#4B5563]">
+          {anyF2F &&
+            "*Eligible Medicare cardholders. Rebate amounts adjust each year. Full fee paid on the day, rebate claimed from Medicare. "}
+          See <TermsLink>terms and conditions</TermsLink> for more information.
+        </p>
       </div>
     </section>
     </MotionConfig>
