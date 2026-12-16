@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { findPatientIdByEmail, findPatientIdByMobile, getPatientFirstName } from '@/lib/medirecords/patients'
+import { findPatientIdByMobile, getPatientFirstName } from '@/lib/medirecords/patients'
 import { hasCompletedAppointment } from '@/lib/medirecords/appointments'
 import { checkRateLimit } from '@/lib/acl/rate-limit'
 import { MediRecordsError } from '@/lib/medirecords/client'
@@ -13,21 +13,17 @@ export async function GET(req: NextRequest) {
   if (!allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
 
   const mobile = req.nextUrl.searchParams.get('mobile')?.trim().replace(/\s/g, '')
-  const email = req.nextUrl.searchParams.get('email')?.trim()
   const service = req.nextUrl.searchParams.get('service') as ServiceType | null
 
-  if (!mobile && !email) return NextResponse.json({ error: 'mobile or email required' }, { status: 400 })
+  // Mobile only: the clinic files every patient under one shared email address (Davin, 10 Dec)
+  if (!mobile) return NextResponse.json({ error: 'mobile required' }, { status: 400 })
   if (!service || !VALID_SERVICES.includes(service))
     return NextResponse.json({ error: 'valid service required' }, { status: 400 })
-  if (mobile && !/^04\d{8}$/.test(mobile))
+  if (!/^04\d{8}$/.test(mobile))
     return NextResponse.json({ error: 'Invalid mobile format' }, { status: 400 })
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return NextResponse.json({ error: 'Invalid email format' }, { status: 400 })
 
   try {
-    const patientId =
-      (mobile ? await findPatientIdByMobile(mobile).catch(() => null) : null) ??
-      (email ? await findPatientIdByEmail(email).catch(() => null) : null)
+    const patientId = await findPatientIdByMobile(mobile).catch(() => null)
     if (!patientId) {
       return NextResponse.json({ visitType: 'initial' })
     }

@@ -108,7 +108,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
     initiated.current = true;
 
     const needsPatient = data.visitType === "initial";
-    if (!data.service || !data.visitType || !data.consultationMode || !data.slot || !data.email || (needsPatient && !data.patient)) {
+    if (!data.service || !data.visitType || !data.consultationMode || !data.slot || !data.mobile || (needsPatient && !data.patient)) {
       setBookingError("Booking data incomplete. Please go back and try again.");
       setLoading(false);
       return;
@@ -135,7 +135,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
           : undefined;
 
         const patientPayload = isFollowUp
-          ? { email: data.email, mobilePhone: data.mobile }
+          ? { mobilePhone: data.mobile }
           : patient && {
               title: patient.title,
               firstName: patient.firstName,
@@ -263,7 +263,7 @@ export function ConfirmPaymentStep({ data, update, goTo }: StepProps) {
             {isFollowUpView ? (
               <div className="flex justify-between gap-4">
                 <span className="text-muted-foreground shrink-0">Patient</span>
-                <span className="font-medium">{data.email}</span>
+                <span className="font-medium">{data.firstName ?? data.mobile}</span>
               </div>
             ) : patient && (
               <div className="flex justify-between gap-4">

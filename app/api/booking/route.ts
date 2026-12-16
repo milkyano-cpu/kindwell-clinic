@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { withACL } from '@/lib/acl/with-acl'
-import { createPatient, createPatientAddress, createPatientRelationship, createPatientSettings, findPatientIdByEmail, findPatientIdByMobile, normalizeMobile, deletePatient } from '@/lib/medirecords/patients'
+import { createPatient, createPatientAddress, createPatientRelationship, createPatientSettings, findPatientIdByMobile, normalizeMobile, deletePatient } from '@/lib/medirecords/patients'
 import { MediRecordsError } from '@/lib/medirecords/client'
 import { createAppointment, hasCompletedAppointment } from '@/lib/medirecords/appointments'
 import { isSlotTaken } from '@/lib/medirecords/availability'
@@ -115,13 +115,10 @@ export const POST = withACL(
       )
     }
 
-    const existingPatientId =
-      (body.patient.mobilePhone
-        ? await findPatientIdByMobile(body.patient.mobilePhone).catch(() => null)
-        : null) ??
-      (body.patient.email
-        ? await findPatientIdByEmail(body.patient.email).catch(() => null)
-        : null)
+    // Mobile only: the clinic files every patient under one shared email address, so an email match means nothing
+    const existingPatientId = body.patient.mobilePhone
+      ? await findPatientIdByMobile(body.patient.mobilePhone).catch(() => null)
+      : null
 
     const isReturning = existingPatientId
       ? await hasCompletedAppointment(existingPatientId, body.serviceCategory).catch(() => false)

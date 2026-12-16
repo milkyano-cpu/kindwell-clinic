@@ -219,8 +219,9 @@ function DOBField({ value, error, onChange }: { value: string; error?: string; o
 }
 
 export function PatientDetailsStep({ data, update, next, back }: StepProps) {
-  const patient = data.patient ?? { ...emptyPatient, email: data.email ?? "" };
+  const patient = data.patient ?? { ...emptyPatient, email: data.email ?? "", mobile: data.mobile ?? "" };
   const emailLocked = !!data.email;
+  const mobileLocked = !!data.mobile;
   const [errors, setErrors] = useState<PatientFieldErrors>({});
   const [touched, setTouched] = useState(false);
 
@@ -284,8 +285,9 @@ export function PatientDetailsStep({ data, update, next, back }: StepProps) {
                   placeholder="04xxxxxxxxx"
                   maxLength={11}
                   inputMode="tel"
-                  onChange={(e) => setField("mobile", e.target.value)}
-                  className="w-full rounded-r-lg px-3 py-3 text-sm placeholder:text-gray-400 focus:outline-none"
+                  readOnly={mobileLocked}
+                  onChange={mobileLocked ? undefined : (e) => setField("mobile", e.target.value)}
+                  className={`w-full rounded-r-lg px-3 py-3 text-sm placeholder:text-gray-400 focus:outline-none ${mobileLocked ? "bg-gray-50 text-gray-500 cursor-not-allowed" : ""}`}
                 />
               </div>
               {errors.mobile && <p className="text-xs text-red-600">{errors.mobile}</p>}
