@@ -43,7 +43,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="py-24"
+      className="py-24 scroll-mt-[81px]"
       style={{
         background:
           "#6E78FF",

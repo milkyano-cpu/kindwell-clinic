@@ -173,7 +173,7 @@ export function PricingSection() {
   const anyF2F = Object.values(modes).includes("face-to-face");
 
   return (
-    <section id="pricing" className="bg-[#FBF3EE] py-16 md:py-24">
+    <section id="pricing" className="scroll-mt-[81px] bg-[#FBF3EE] py-16 md:py-24">
       <div className="container mx-auto max-w-6xl px-4">
         <h2 className="text-4xl text-[#1F2937] md:text-6xl">Consultation fees</h2>
         <p className="mt-3 max-w-4xl text-base text-[#4B5563] md:text-xl">
