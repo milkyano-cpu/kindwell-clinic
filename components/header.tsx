@@ -4,6 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
+// Same-page section links: scroll every click, even when the URL already has that #hash
+function jumpTo(e: React.MouseEvent, id: string, after?: () => void) {
+  after?.();
+  if (window.location.pathname !== "/") return;
+  e.preventDefault();
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const navLinkClass = "relative text-sm font-medium text-muted-foreground transition-all duration-300 hover:text-primary after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full";
@@ -91,7 +99,7 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-12">
-            <Link href="/#how-it-works" className={navLinkClass}>
+            <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works")} className={navLinkClass}>
               How it works
             </Link>
 
@@ -103,7 +111,7 @@ export function Header() {
               Medical Team
             </Link>
 
-            <Link href="/#pricing" className={navLinkClass}>
+            <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing")} className={navLinkClass}>
               Pricing
             </Link>
 
@@ -111,7 +119,7 @@ export function Header() {
               About Us
             </Link>
 
-            <Link href="/#faq" className={navLinkClass}>
+            <Link href="/#faq" onClick={(e) => jumpTo(e, "faq")} className={navLinkClass}>
               FAQ's
             </Link>
           <Button asChild className="bg-[#FF8D54] hover:bg-[#FF8D54]/90 rounded-xl h-8 ml-4">
@@ -131,12 +139,12 @@ export function Header() {
               {open && (
                 <div className="absolute left-0 top-full z-50 h-[calc(100vh-100%)] w-full overflow-y-auto bg-white shadow-xl md:hidden">
                   <nav className="flex flex-col p-6 space-y-5">
-                    <Link href="/#how-it-works">How it works</Link>
+                    <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works", () => setOpen(false))}>How it works</Link>
                     <Link href="/services">Services</Link>
                     <Link href="/medical-team">Medical Team</Link>
-                    <Link href="/#pricing">Pricing</Link>
+                    <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing", () => setOpen(false))}>Pricing</Link>
                     <Link href="/about">About Us</Link>
-                    <Link href="/#faq">FAQ's</Link>
+                    <Link href="/#faq" onClick={(e) => jumpTo(e, "faq", () => setOpen(false))}>FAQ's</Link>
 
                     <Button className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">
                       <Link href="/booking">Book Now</Link>
