@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ConsultationMode, ServiceType } from "@/lib/booking/types";
@@ -82,7 +83,7 @@ const TermsLink = ({ children }: { children: React.ReactNode }) => (
   </a>
 );
 
-function ModeToggle({ mode, onChange }: { mode: ConsultationMode; onChange: (m: ConsultationMode) => void }) {
+function ModeToggle({ id, mode, onChange }: { id: string; mode: ConsultationMode; onChange: (m: ConsultationMode) => void }) {
   return (
     <div className="inline-flex rounded-full bg-white p-1 shadow-sm" role="tablist">
       {(["face-to-face", "telehealth"] as const).map((m) => (
@@ -92,11 +93,18 @@ function ModeToggle({ mode, onChange }: { mode: ConsultationMode; onChange: (m: 
           aria-selected={mode === m}
           onClick={() => onChange(m)}
           className={cn(
-            "rounded-full px-5 py-2 text-sm font-medium transition-colors md:px-7 md:text-base",
-            mode === m ? "bg-[#5B5FE8] text-white" : "text-[#1F2937] hover:text-[#5B5FE8]"
+            "relative rounded-full px-5 py-2 text-sm font-medium transition-colors duration-300 md:px-7 md:text-base",
+            mode === m ? "text-white" : "text-[#1F2937] hover:text-[#5B5FE8]"
           )}
         >
-          {m === "face-to-face" ? "Face to Face" : "Telehealth"}
+          {mode === m && (
+            <motion.span
+              layoutId={`pill-${id}`}
+              className="absolute inset-0 rounded-full bg-[#5B5FE8]"
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            />
+          )}
+          <span className="relative">{m === "face-to-face" ? "Face to Face" : "Telehealth"}</span>
         </button>
       ))}
     </div>
@@ -110,9 +118,22 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
   const price = f2f ? consult.price : service.telehealthPrices[index];
 
   return (
-    <div className={cn("flex flex-col rounded-3xl p-6 md:p-10", initial ? "bg-[#E6E5FB]" : "bg-[#FCE5D8]")}>
+    <div
+      className={cn(
+        "flex flex-col rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-10",
+        initial ? "bg-[#E6E5FB]" : "bg-[#FCE5D8]"
+      )}
+    >
       <h4 className="text-xl text-[#1F2937] md:text-2xl">{initial ? "Initial Consultation" : "Review Consultation"}</h4>
 
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={mode}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+      >
       {f2f ? (
         <>
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -138,6 +159,8 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
           </p>
         </>
       )}
+      </motion.div>
+      </AnimatePresence>
 
       <span className="mt-6 w-fit rounded-full bg-white px-5 py-2 text-sm text-[#1F2937] md:text-base">
         {initial ? "New patients" : "Existing patients"}
@@ -146,18 +169,24 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
       <hr className="my-6 border-[#1F2937]/10" />
 
       <p className="text-sm text-[#1F2937] md:text-base">Includes:</p>
-      <ul className="mt-3 space-y-2 text-sm text-[#1F2937] md:text-base">
+      <motion.ul
+        key={mode}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, delay: 0.08 }}
+        className="mt-3 space-y-2 text-sm text-[#1F2937] md:text-base"
+      >
         {[`${mins} minute ${f2f ? "face-to-face" : "telehealth"} consultation`, ...consult.includes].map((line) => (
           <li key={line} className="flex items-center gap-3">
             <CircleCheck className="h-5 w-5 shrink-0 text-[#1F2937]" strokeWidth={1.5} />
             {line}
           </li>
         ))}
-      </ul>
+      </motion.ul>
 
       <a
         href={`/booking?service=${service.id}&mode=${mode}`}
-        className="mt-8 block rounded-full bg-[#C4501E] py-4 text-center text-lg text-white transition-colors hover:bg-[#A9441A]"
+        className="mt-8 block rounded-full bg-[#C4501E] py-4 text-center text-lg text-white transition-all duration-200 hover:bg-[#A9441A] active:scale-[0.98]"
       >
         {initial ? "Book now" : "Book review"}
       </a>
@@ -185,7 +214,7 @@ export function PricingSection() {
           <div key={service.id} className="mt-12 md:mt-16">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <h3 className={cn("text-3xl font-medium md:text-4xl", service.titleClass)}>{service.title}</h3>
-              <ModeToggle mode={modes[service.id]} onChange={(m) => setModes((s) => ({ ...s, [service.id]: m }))} />
+              <ModeToggle id={service.id} mode={modes[service.id]} onChange={(m) => setModes((s) => ({ ...s, [service.id]: m }))} />
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               {service.consults.map((c, i) => (
