@@ -9,28 +9,32 @@ export function HeroSection() {
       <div className="absolute inset-0 z-0">
         <img
           src="/medical-pattern.png"
-          alt="Peaceful wellness scene"
+          alt=""
           className="w-full h-full object-cover"
+        />
+        {/* Beach background asked for in the 8 Dec meeting; shortcut: placeholder image, swap for the stock/generated beach shot */}
+        <img
+          src="/hero-beach.jpg"
+          alt=""
+          className="absolute inset-x-0 bottom-0 h-3/5 w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
         />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center bg-white flex flex-col justify-center items-center">
+        <div className="max-w-4xl mx-auto text-center flex flex-col justify-center items-center">
 
         {/* Desktop */}
         <h1 className="hidden md:block text-6xl font-bold text-primary mb-6 leading-tight">
           Your Wellness Journey
           <br />
-          is Start <span className="text-secondary italic font-normal">Today</span>
+          Starts <span className="text-secondary italic font-normal">Today</span>
         </h1>
 
         {/* Mobile */}
         <h1 className="block md:hidden text-5xl font-bold text-primary mb-6 leading-tight">
-          Start Your Wellness
+          Your Wellness
           <br />
-          Journey with
-          <br />
-          Kindwell Clinic
+          Journey Starts
           <br />
           <span className="text-secondary italic font-normal">Today</span>
         </h1>
@@ -50,9 +54,10 @@ export function HeroSection() {
             </Button>
 
             <Button
-              className="h-14 text-lg font-semibold flex-1 rounded-xl"
+              asChild
+              className="h-14 text-lg font-semibold flex-1 rounded-xl bg-secondary hover:bg-secondary/90 text-white"
             >
-              Free Consultation
+              <a href="/booking">Book Now</a>
             </Button>
           </div>
 

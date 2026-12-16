@@ -10,15 +10,6 @@ export function Header() {
   return (
     <>
      <header className="fixed top-0 left-0 right-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          {/* Announcement */}
-          <div className="bg-[#6E78FF]">
-            <div className="container mx-auto flex min-h-[64px] items-center justify-center px-6 py-3 sm:h-16 sm:py-0">
-              <p className="max-w-xs text-center text-xs italic font-light leading-relaxed text-white sm:max-w-none sm:text-base">
-                Struggling to <span className="font-medium">Sleep?</span> Your First
-                Consult is Free
-              </p>
-            </div>
-          </div>
         
         {/* Navbar */}
         <div className="container mx-auto flex items-center justify-between px-4 py-5">

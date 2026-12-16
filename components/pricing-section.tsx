@@ -1,284 +1,204 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ConsultationMode, ServiceType } from "@/lib/booking/types";
 
-type PricingItem = {
-  duration: string;
-  name: string;
-  patientType?: string;
-  price: string;
-  originalPrice?: string;
-  note?: string;
+// Built from Davin's "Pricing — soft cards with toggle" design (Slack, 10 Dec 2026).
+// After-rebate figures are Davin's; shortcut: hard-coded, update when Medicare changes the rebate.
+
+type Consult = {
+  kind: "initial" | "review";
+  price: number;
+  afterRebate: string;
+  minutes: { "face-to-face": number; telehealth: number };
+  includes: [string, string];
 };
 
-type PricingCardData = {
-  badgeText: string;
-  badgeClassName: string;
+type Service = {
+  id: ServiceType;
   title: string;
-  subtitle: string;
-  subtitleClassName: string;
-  items: PricingItem[];
-  noteVariant: "muted" | "promo";
-  service: ServiceType;
-  mode: ConsultationMode;
+  titleClass: string;
+  consults: [Consult, Consult];
+  telehealthPrices: [number, number];
 };
 
-const inPersonCards: PricingCardData[] = [
+const SERVICES: Service[] = [
   {
-    badgeText: "STANDARD PRICING",
-    badgeClassName: "bg-gray-400",
+    id: "alternative-medicine",
     title: "Alternative Medicine",
-    subtitle: "Alternative Medicine",
-    subtitleClassName: "text-[#8CC63F]",
-    noteVariant: "muted",
-    service: "alternative-medicine",
-    mode: "face-to-face",
-    items: [
+    titleClass: "text-[#2E7D32]",
+    telehealthPrices: [89, 59],
+    consults: [
       {
-        duration: "20 minutes",
-        name: "Initial Consultation",
-        patientType: "New Patients",
-        price: "$119",
+        kind: "initial",
+        price: 119,
+        afterRebate: "$31.90",
+        minutes: { "face-to-face": 20, telehealth: 20 },
+        includes: ["Assess condition & medical history", "Treatment plan, if clinically appropriate"],
       },
       {
-        duration: "10 minutes",
-        name: "Review Consultation",
-        patientType: "Existing Patients",
-        price: "$59",
+        kind: "review",
+        price: 59,
+        afterRebate: "$13.95",
+        minutes: { "face-to-face": 10, telehealth: 10 },
+        includes: ["Assess progress and medications", "Updated treatment plan"],
       },
     ],
   },
   {
-    badgeText: "STANDARD PRICING",
-    badgeClassName: "bg-gray-400",
+    id: "smoking-cessation",
     title: "Smoking Cessation",
-    subtitle: "Smoking Cessation",
-    subtitleClassName: "text-[#FF8D54]",
-    noteVariant: "muted",
-    service: "smoking-cessation",
-    mode: "face-to-face",
-    items: [
+    titleClass: "text-[#C4501E]",
+    telehealthPrices: [59, 49],
+    consults: [
       {
-        duration: "10 minutes",
-        name: "Initial Consultation",
-        patientType: "New Patients",
-        price: "$59",
+        kind: "initial",
+        price: 59,
+        afterRebate: "$13.95",
+        minutes: { "face-to-face": 10, telehealth: 10 },
+        includes: ["Smoking history & quit goals", "Quit plan, if clinically appropriate"],
       },
       {
-        duration: "10 minutes",
-        name: "Review Consultation",
-        patientType: "Existing Patients",
-        price: "$49",
-      },
-    ],
-  },
-];
-
-const telehealthCards: PricingCardData[] = [
-  {
-    badgeText: "STANDARD PRICING",
-    badgeClassName: "bg-gray-400",
-    title: "Alternative Medicine",
-    subtitle: "Alternative Medicine",
-    subtitleClassName: "text-[#8CC63F]",
-    noteVariant: "muted",
-    service: "alternative-medicine",
-    mode: "telehealth",
-    items: [
-      {
-        duration: "20 minutes",
-        name: "Initial Consultation",
-        patientType: "New Patients",
-        price: "$89",
-      },
-      {
-        duration: "10 minutes",
-        name: "Review Consultation",
-        patientType: "Existing Patients",
-        price: "$59",
+        kind: "review",
+        price: 49,
+        afterRebate: "$3.95",
+        minutes: { "face-to-face": 10, telehealth: 10 },
+        includes: ["Review progress", "Adjust quit plan as needed"],
       },
     ],
   },
 ];
 
-function PricingCard({ data }: { data: PricingCardData }) {
+const TELEHEALTH_NOTE = {
+  initial: "Initial telehealth consultations are not eligible for a Medicare rebate.",
+  review:
+    "A Medicare rebate may apply if you have had a face-to-face consultation with us in the last 12 months.",
+};
+
+const TermsLink = ({ children }: { children: React.ReactNode }) => (
+  <a href="/terms" className="text-[#4F46E5] underline underline-offset-2">
+    {children}
+  </a>
+);
+
+function ModeToggle({ mode, onChange }: { mode: ConsultationMode; onChange: (m: ConsultationMode) => void }) {
   return (
-    <div className="flex flex-col h-full rounded-2xl bg-white shadow-sm overflow-hidden">
-      <div
-        className={cn(
-          "py-3 text-center text-sm font-bold tracking-wide text-white",
-          data.badgeClassName
-        )}
-      >
-        {data.badgeText.includes("50%") ? (
-          <>
-            <span className="font-extrabold">50%</span>{" "}
-            <span className="font-semibold">LIMITED TIME!</span>
-          </>
-        ) : (
-          data.badgeText
-        )}
-      </div>
-
-      <div className="flex-1 p-6">
-        <h3 className="text-xl md:text-2xl font-bold text-foreground">
-          {data.title}
-        </h3>
-        <p className={cn("text-sm font-semibold mb-4 text-center", data.subtitleClassName)}>
-          {data.subtitle}
-        </p>
-
-        {data.items.map((item, idx) => (
-          <div key={idx}>
-            <hr className="border-gray-100" />
-            <div className="py-3">
-              <p className="text-xs text-muted-foreground mb-1">
-                {item.duration}
-              </p>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-semibold text-sm md:text-base leading-snug">
-                    {item.name}
-                  </p>
-                  {item.patientType && (
-                    <p className="text-xs text-muted-foreground">
-                      {item.patientType}
-                    </p>
-                  )}
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-[#FF8D54] font-bold text-lg md:text-xl leading-tight">
-                    {/* Mobile */}
-                    <span className="md:hidden">
-                      {item.price.replace("*", "")}
-                    </span>
-
-                    {/* Desktop */}
-                    <span className="hidden md:inline">
-                      {item.price}
-                    </span>
-                  </p>
-                  {item.originalPrice && (
-                    <p className="text-xs text-muted-foreground line-through">
-                      {item.originalPrice}
-                    </p>
-                  )}
-                </div>
-              </div>
-              {item.note && (
-                <div
-                  className={cn(
-                    "text-center text-xs md:text-sm py-2 rounded-md mt-2",
-                    data.noteVariant === "promo"
-                      ? "bg-green-50 text-green-600"
-                      : "bg-gray-50 text-gray-300"
-                  )}
-                >
-                  {item.note}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="px-6 pb-6">
-        <Button
-          asChild
-          className="w-full h-12 rounded-xl bg-[#FF8D54] hover:bg-[#FF8D54]/90 text-white text-base font-semibold"
+    <div className="inline-flex rounded-full bg-white p-1 shadow-sm" role="tablist">
+      {(["face-to-face", "telehealth"] as const).map((m) => (
+        <button
+          key={m}
+          role="tab"
+          aria-selected={mode === m}
+          onClick={() => onChange(m)}
+          className={cn(
+            "rounded-full px-5 py-2 text-sm font-medium transition-colors md:px-7 md:text-base",
+            mode === m ? "bg-[#5B5FE8] text-white" : "text-[#1F2937] hover:text-[#5B5FE8]"
+          )}
         >
-          <a href={`/booking?service=${data.service}&mode=${data.mode}`}>Book Now</a>
-        </Button>
-      </div>
+          {m === "face-to-face" ? "Face to Face" : "Telehealth"}
+        </button>
+      ))}
     </div>
   );
 }
 
-const tabVariants = {
-  enter: (dir: number) => ({ x: dir > 0 ? 40 : -40, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir > 0 ? -40 : 40, opacity: 0 }),
-};
-
-export function PricingSection() {
-  const [tab, setTab] = useState<"in-person" | "telehealth">("in-person");
-  const [dir, setDir] = useState(1);
-
-  const switchTab = (next: "in-person" | "telehealth") => {
-    if (next === tab) return;
-    setDir(next === "telehealth" ? 1 : -1);
-    setTab(next);
-  };
-
-  const cards = tab === "in-person" ? inPersonCards : telehealthCards;
+function ConsultCard({ service, consult, index, mode }: { service: Service; consult: Consult; index: number; mode: ConsultationMode }) {
+  const initial = consult.kind === "initial";
+  const mins = consult.minutes[mode];
+  const f2f = mode === "face-to-face";
+  const price = f2f ? consult.price : service.telehealthPrices[index];
 
   return (
-    <section className="bg-gradient-to-b from-[#FFE8D4] to-[#EDF1FF] py-20">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <p className="text-xl font-semibold text-[#ADADAD] mb-4">Pricing</p>
-          <h2 className="text-3xl md:text-4xl font-semibold text-primary">
-            Affordable alternative <br /> healthcare for everyday
-          </h2>
-        </div>
+    <div className={cn("flex flex-col rounded-3xl p-6 md:p-10", initial ? "bg-[#E6E5FB]" : "bg-[#FCE5D8]")}>
+      <h4 className="text-xl text-[#1F2937] md:text-2xl">{initial ? "Initial Consultation" : "Review Consultation"}</h4>
 
-        <div className="max-w-4xl mx-auto flex flex-col items-center">
-          {/* Tab switcher */}
-          <div className="grid grid-cols-2 mb-10 bg-white rounded-full p-1 h-auto shadow-sm">
-            {(["in-person", "telehealth"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => switchTab(t)}
-                className={cn(
-                  "rounded-full px-6 py-2 text-sm font-medium transition-colors",
-                  tab === t ? "bg-primary text-white" : "text-foreground hover:text-primary"
-                )}
-              >
-                {t === "in-person" ? "Face To Face" : "Telehealth"}
-              </button>
-            ))}
+      {f2f ? (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white p-4 md:p-5">
+              <p className="text-xs text-[#4B5563] md:text-sm">Pay on the day</p>
+              <p className="mt-1 text-3xl text-[#1F2937] md:text-5xl">${price}</p>
+            </div>
+            <div className="rounded-2xl bg-white p-4 md:p-5">
+              <p className="text-xs text-[#4B5563] md:text-sm">Your cost after rebate*</p>
+              <p className="mt-1 text-3xl text-[#2E7D32] md:text-5xl">{consult.afterRebate}</p>
+            </div>
           </div>
+          <p className="mt-3 text-sm text-[#4B5563] md:text-base">{mins} minutes</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-6 flex items-baseline gap-2 text-[#1F2937]">
+            <span className="text-6xl font-light md:text-7xl">${price}</span>
+            <span className="text-lg md:text-xl">/ {mins} mins</span>
+          </p>
+          <p className="mt-3 text-sm text-[#4B5563]">
+            {TELEHEALTH_NOTE[consult.kind]} See <TermsLink>T&amp;Cs</TermsLink> for more information.
+          </p>
+        </>
+      )}
 
-          {/* Animated cards */}
-          <div className="w-full overflow-hidden">
-            <AnimatePresence mode="wait" custom={dir}>
-              <motion.div
-                key={tab}
-                custom={dir}
-                variants={tabVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.25, ease: "easeInOut" }}
-                className={cn(
-                  "grid grid-cols-1 gap-6 md:gap-10 items-stretch",
-                  cards.length === 1 ? "md:grid-cols-1 max-w-sm mx-auto" : "md:grid-cols-2"
-                )}
-              >
-                {cards.map((card) => (
-                  <PricingCard key={card.title} data={card} />
-                ))}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
+      <span className="mt-6 w-fit rounded-full bg-white px-5 py-2 text-sm text-[#1F2937] md:text-base">
+        {initial ? "New patients" : "Existing patients"}
+      </span>
 
-        <p className="mt-8 mx-auto max-w-2xl px-6 text-center text-xs md:text-sm leading-5 text-muted-foreground">
-          Eligible Medicare cardholders may claim a rebate*: $45.05 for a 10-minute appointment
-          and $87.10 for a 20-minute appointment.
-          <br />
-          <span className="text-[11px] md:text-xs">*Medicare rebate amounts as of 2027. Medicare may change them.</span>
+      <hr className="my-6 border-[#1F2937]/10" />
+
+      <p className="text-sm text-[#1F2937] md:text-base">Includes:</p>
+      <ul className="mt-3 space-y-2 text-sm text-[#1F2937] md:text-base">
+        {[`${mins} minute ${f2f ? "face-to-face" : "telehealth"} consultation`, ...consult.includes].map((line) => (
+          <li key={line} className="flex items-center gap-3">
+            <CircleCheck className="h-5 w-5 shrink-0 text-[#1F2937]" strokeWidth={1.5} />
+            {line}
+          </li>
+        ))}
+      </ul>
+
+      <a
+        href={`/booking?service=${service.id}&mode=${mode}`}
+        className="mt-8 block rounded-full bg-[#C4501E] py-4 text-center text-lg text-white transition-colors hover:bg-[#A9441A]"
+      >
+        {initial ? "Book now" : "Book review"}
+      </a>
+    </div>
+  );
+}
+
+export function PricingSection() {
+  const [modes, setModes] = useState<Record<ServiceType, ConsultationMode>>({
+    "alternative-medicine": "face-to-face",
+    "smoking-cessation": "face-to-face",
+  } as Record<ServiceType, ConsultationMode>);
+  const anyF2F = Object.values(modes).includes("face-to-face");
+
+  return (
+    <section id="pricing" className="bg-[#FBF3EE] py-16 md:py-24">
+      <div className="container mx-auto max-w-6xl px-4">
+        <h2 className="text-4xl text-[#1F2937] md:text-6xl">Consultation fees</h2>
+        <p className="mt-3 max-w-4xl text-base text-[#4B5563] md:text-xl">
+          Choose face to face or telehealth for each service. See what you pay on the day and what it costs you after
+          your Medicare rebate.*
         </p>
 
-        <p className="mt-8 px-6 text-center text-[14px] leading-6 text-primary md:hidden">
-          Patients seeking both alternative medicine
-          <br />
-          and smoking cessation must book
-          <br />
-          an alternative medicine consultation.
+        {SERVICES.map((service) => (
+          <div key={service.id} className="mt-12 md:mt-16">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <h3 className={cn("text-3xl font-medium md:text-4xl", service.titleClass)}>{service.title}</h3>
+              <ModeToggle mode={modes[service.id]} onChange={(m) => setModes((s) => ({ ...s, [service.id]: m }))} />
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              {service.consults.map((c, i) => (
+                <ConsultCard key={c.kind} service={service} consult={c} index={i} mode={modes[service.id]} />
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <p className="mt-10 max-w-3xl text-sm text-[#4B5563]">
+          {anyF2F &&
+            "*Eligible Medicare cardholders. Rebate amounts adjust each year. Full fee paid on the day, rebate claimed from Medicare. "}
+          See <TermsLink>terms and conditions</TermsLink> for more information.
         </p>
       </div>
     </section>

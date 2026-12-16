@@ -9,22 +9,21 @@ export function OfferSection() {
                 What's next?
               </h3>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Kindwell offers a free first consultation to explore safe,
-                natural treatment options
+                Book now to speak with an experienced doctor
               </p>
             </div>
 
             <img
-              className="md:w-1/2"
-              src="/dummy-2.png"
-              alt="Peaceful wellness scene"
+              className="md:w-1/2 rounded-3xl"
+              src="/whats-next-surf.jpg"
+              alt="Two surfers high-fiving in the ocean"
             />
 
         <Button
-          variant="outline"
-          className="h-14 md:h-16 px-12 md:px-24 text-lg md:text-xl font-medium bg-white border-primary text-primary rounded-xl hover:bg-primary hover:text-white transition"
+          asChild
+          className="h-14 md:h-16 px-12 md:px-24 text-lg md:text-xl font-semibold bg-secondary text-white rounded-xl hover:bg-secondary/90 transition"
         >
-          Start for free today
+          <a href="/booking">Book Now</a>
         </Button>
           </div>
         </section>

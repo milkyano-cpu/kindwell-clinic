@@ -11,28 +11,28 @@ const steps = [
   },
   {
     number: 2,
-    image: "/works2.png",
-    title: "Book and Appointment",
+    image: "/works2-laptop.jpg",
+    title: "Book an Appointment",
     description:
       "Choose a time that suits you — in-clinic or via telehealth.",
   },
   {
     number: 3,
-    image: "/works3.png",
+    image: "/works3-consult.jpg",
     title: "Consult with a Qualified Practitioner",
     description:
       "Speak with an experienced nurse practitioner or doctor to assess your needs.",
   },
   {
     number: 4,
-    image: "/works4.png",
+    image: "/works4-parcel.jpg",
     title: "Access Your Treatment",
     description:
       "Pick up your treatment discreetly from our partner pharmacy or have it delivered to your door.",
   },
   {
     number: 5,
-    image: "/works5.png",
+    image: "/works2.png",
     title: "Ongoing Support",
     description:
       "We're here for follow-ups, adjustments, and continued care whenever you need it.",
@@ -46,13 +46,13 @@ export function HowItWorksSection() {
       className="py-24"
       style={{
         background:
-          "linear-gradient(180deg,#EEF7DD 0%, #E6F4D3 100%)",
+          "#6E78FF",
       }}
     >
       <div className="container mx-auto px-4">
         {/* Heading */}
         <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold text-black">
+          <h2 className="text-5xl font-bold text-white">
             How it works
           </h2>
         </div>

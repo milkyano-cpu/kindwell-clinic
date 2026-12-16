@@ -1,7 +1,6 @@
 import { Header } from "@/components/header";
 import { HeroSection } from "@/components/hero-section";
 import { SpeakTeamSection } from "@/components/speak-team-section";
-import { AccessSection } from "@/components/access-section";
 import { HowItWorksSection } from "@/components/how-it-works-section";
 import { OfferSection } from "@/components/offer-section";
 import { PricingSection } from "@/components/pricing-section";
@@ -14,17 +13,13 @@ export default function HomePage() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="pt-[120px]">
+      <main className="pt-[81px]">
         <FadeUp>
           <HeroSection />
         </FadeUp>
 
         <FadeUp delay={0.1}>
           <SpeakTeamSection />
-        </FadeUp>
-
-        <FadeUp delay={0.2}>
-          <AccessSection />
         </FadeUp>
 
         <FadeUp delay={0.3}>
