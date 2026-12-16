@@ -61,8 +61,8 @@ export function SpeakTeamSection() {
             ))}
           </div>
 
-          <Button className="w-100 md:w-100 h-14 text-lg font-semibold rounded-xl mx-6 md:mx-0 w-[calc(100%-3rem)] md:w-100">
-            Speak to our team
+          <Button asChild className="w-100 md:w-100 h-14 text-lg font-semibold rounded-xl mx-6 md:mx-0 w-[calc(100%-3rem)] md:w-100">
+            <a href="tel:0399896930">Speak to our team</a>
           </Button>
 
           {/* Desktop trust badges (app-store style) */}

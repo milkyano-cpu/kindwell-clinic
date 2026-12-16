@@ -141,7 +141,10 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-8 border-t border-gray-200 pt-5">
           <p className="text-center text-xs md:text-sm text-gray-500">
-            Copyright © 2024 Kindwell Clinic. All rights reserved.
+            Copyright © 2024 Kindwell Clinic. All rights reserved. ·{" "}
+            <a href="/terms" className="underline underline-offset-2 hover:text-gray-700">
+              Terms and conditions
+            </a>
           </p>
         </div>
     </footer>

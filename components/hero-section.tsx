@@ -46,11 +46,14 @@ export function HeroSection() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-3 w-full max-w-3xl">
             <Button
+              asChild
               variant="outline"
               className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white flex-1 rounded-xl"
             >
-              <Phone className="w-5 h-5 mr-2" />
-              Call Us
+              <a href="tel:0399896930">
+                <Phone className="w-5 h-5 mr-2" />
+                Call Us
+              </a>
             </Button>
 
             <Button
