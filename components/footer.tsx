@@ -90,7 +90,7 @@ export function Footer() {
         <div className="my-6 md:my-8 h-px bg-black" />
 
         {/* Contact */}
-        <div className="grid grid-cols-2 gap-4 md:flex md:justify-between text-[13px] md:text-lg">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:flex md:justify-between text-[13px] md:text-lg">
           {/* Left */}
           <div className="space-y-2">
             <a
@@ -98,7 +98,7 @@ export function Footer() {
               className="flex items-center gap-2 hover:opacity-70 transition"
             >
               <Phone className="h-4 w-4 text-black" />
-              <span className="text-[12px] leading-tight whitespace-nowrap md:text-base md:whitespace-normal">03 9989 6930</span>
+              <span className="text-sm leading-tight md:text-base md:whitespace-normal">03 9989 6930</span>
             </a>
 
             <a
@@ -108,17 +108,17 @@ export function Footer() {
               className="flex items-center gap-2 hover:opacity-70 transition"
             >
               <Instagram className="h-4 w-4 text-black" />
-              <span className="text-[12px] leading-tight whitespace-nowrap md:text-base md:whitespace-normal">@kindwellclinic</span>
+              <span className="text-sm leading-tight md:text-base md:whitespace-normal">@kindwellclinic</span>
             </a>
           </div>
 
           {/* Right */}
-          <div className="space-y-2 text-right">
+          <div className="space-y-2 sm:text-right">
             <a
               href="mailto:clinic@kindwell.com.au"
-              className="flex items-center justify-end gap-2 hover:opacity-70 transition"
+              className="flex items-center flex-row-reverse justify-end sm:flex-row gap-2 hover:opacity-70 transition"
             >
-               <span className="text-[12px] leading-tight whitespace-nowrap md:text-base md:whitespace-normal">clinic@kindwell.com.au</span>
+               <span className="text-sm leading-tight md:text-base md:whitespace-normal">clinic@kindwell.com.au</span>
               <Mail className="h-4 w-4 text-black shrink-0" />
             </a>
 
@@ -126,9 +126,9 @@ export function Footer() {
               href="https://maps.google.com/?q=381+Smith+Street+Fitzroy+VIC+3065"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-end gap-2 hover:opacity-70 transition"
+              className="flex items-center flex-row-reverse justify-end sm:flex-row gap-2 hover:opacity-70 transition"
             >
-              <span className="text-[12px] leading-tight whitespace-nowrap md:text-base md:whitespace-normal">
+              <span className="text-sm leading-tight md:text-base md:whitespace-normal">
                 381 Smith Street, Fitzroy, VIC, 3065
               </span>
 
@@ -144,6 +144,10 @@ export function Footer() {
             Copyright © 2024 Kindwell Clinic. All rights reserved. ·{" "}
             <a href="/terms" className="underline underline-offset-2 hover:text-gray-700">
               Terms and conditions
+            </a>{" "}
+            ·{" "}
+            <a href="/privacy" className="underline underline-offset-2 hover:text-gray-700">
+              Privacy policy
             </a>
           </p>
         </div>

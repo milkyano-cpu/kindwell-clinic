@@ -21,7 +21,6 @@ type Consult = {
 type Service = {
   id: ServiceType;
   title: string;
-  titleClass: string;
   consults: [Consult, Consult];
   telehealthPrices: [number, number];
 };
@@ -30,7 +29,6 @@ const SERVICES: Service[] = [
   {
     id: "alternative-medicine",
     title: "Alternative Medicine",
-    titleClass: "text-[#2E7D32]",
     telehealthPrices: [89, 59],
     consults: [
       {
@@ -52,7 +50,6 @@ const SERVICES: Service[] = [
   {
     id: "smoking-cessation",
     title: "Smoking Cessation",
-    titleClass: "text-[#C4501E]",
     telehealthPrices: [59, 49],
     consults: [
       {
@@ -87,12 +84,12 @@ const TermsLink = ({ children }: { children: React.ReactNode }) => (
 
 function ModeToggle({ id, mode, onChange }: { id: string; mode: ConsultationMode; onChange: (m: ConsultationMode) => void }) {
   return (
-    <div className="inline-flex rounded-full bg-white p-1 shadow-sm" role="tablist">
+    <div className="inline-flex rounded-full bg-white p-1 shadow-sm" role="group" aria-label={id === "smoking-cessation" ? "Smoking Cessation consultation mode" : "Alternative Medicine consultation mode"}>
       {(["face-to-face", "telehealth"] as const).map((m) => (
         <button
           key={m}
-          role="tab"
-          aria-selected={mode === m}
+          type="button"
+          aria-pressed={mode === m}
           onClick={() => onChange(m)}
           className={cn(
             "relative rounded-full px-5 py-2 text-sm font-medium transition-colors duration-300 md:px-7 md:text-base",
@@ -125,7 +122,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
       whileHover={{ y: -6 }}
       transition={{ layout: { duration: 0.5, ease: EASE }, y: { type: "spring", stiffness: 180, damping: 20 } }}
       className={cn(
-        "relative flex flex-col rounded-3xl p-6 transition-shadow duration-500 ease-out hover:shadow-[0_24px_48px_-24px_rgba(31,41,55,0.35)] md:p-10",
+        "relative flex flex-col rounded-3xl p-5 transition-shadow duration-500 ease-out hover:shadow-[0_24px_48px_-24px_rgba(31,41,55,0.35)] lg:p-10",
         initial ? "bg-[#E6E5FB]" : "bg-[#FCE5D8]"
       )}
     >
@@ -143,13 +140,13 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
       {f2f ? (
         <>
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white p-4 md:p-5">
+            <div className="rounded-2xl bg-white p-3 lg:p-5">
               <p className="text-xs text-[#4B5563] md:text-sm">Pay on the day</p>
-              <p className="mt-1 text-3xl text-[#1F2937] md:text-5xl">${price}</p>
+              <p className="mt-1 text-[clamp(1.5rem,7.2vw,1.875rem)] text-[#1F2937] lg:text-5xl">${price}</p>
             </div>
-            <div className="rounded-2xl bg-white p-4 md:p-5">
+            <div className="rounded-2xl bg-white p-3 lg:p-5">
               <p className="text-xs text-[#4B5563] md:text-sm">Your cost after rebate*</p>
-              <p className="mt-1 text-3xl text-[#2E7D32] md:text-5xl">{consult.afterRebate}</p>
+              <p className="mt-1 text-[clamp(1.5rem,7.2vw,1.875rem)] text-[#2E7D32] lg:text-5xl">{consult.afterRebate}</p>
             </div>
           </div>
           <p className="mt-3 text-sm text-[#4B5563] md:text-base">{mins} minutes</p>
@@ -168,7 +165,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
       </motion.div>
       </AnimatePresence>
 
-      <motion.div layout="position" transition={{ duration: 0.5, ease: EASE }} className="flex flex-col">
+      <motion.div layout="position" transition={{ duration: 0.5, ease: EASE }} className="flex flex-1 flex-col">
       <span className="mt-6 w-fit rounded-full bg-white px-5 py-2 text-sm text-[#1F2937] md:text-base">
         {initial ? "New patients" : "Existing patients"}
       </span>
@@ -181,7 +178,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
         initial="hidden"
         animate="show"
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}
-        className="mt-3 space-y-2 text-sm text-[#1F2937] md:text-base"
+        className="mt-3 flex-1 space-y-2 text-sm text-[#1F2937] md:text-base"
       >
         {[`${mins} minute ${f2f ? "face-to-face" : "telehealth"} consultation`, ...consult.includes].map((line) => (
           <motion.li
@@ -197,7 +194,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
 
       <a
         href={`/booking?service=${service.id}&mode=${mode}`}
-        className="mt-8 block rounded-full bg-[#C4501E] py-4 text-center text-lg text-white transition-[background-color,transform] duration-300 ease-out hover:bg-[#A9441A] active:scale-[0.98]"
+        className="mt-8 block rounded-2xl bg-[#FF8D54] py-4 text-center text-lg font-semibold text-white shadow-[0_10px_28px_-10px_rgba(255,141,84,0.9)] transition-[background-color,transform,box-shadow] duration-300 ease-out hover:bg-[#FF8D54]/90 hover:shadow-[0_14px_34px_-10px_rgba(255,141,84,1)] active:scale-[0.98]"
       >
         {initial ? "Book now" : "Book review"}
       </a>
@@ -206,27 +203,28 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
   );
 }
 
-export function PricingSection() {
+export function PricingSection({ only }: { only?: ServiceType }) {
   const [modes, setModes] = useState<Record<ServiceType, ConsultationMode>>({
     "alternative-medicine": "face-to-face",
-    "smoking-cessation": "face-to-face",
-  } as Record<ServiceType, ConsultationMode>);
-  const anyF2F = Object.values(modes).includes("face-to-face");
+    "smoking-cessation": "telehealth",
+  });
 
   return (
     <MotionConfig reducedMotion="user">
     <section id="pricing" className="scroll-mt-[81px] bg-[#FBF3EE] py-16 md:py-24">
       <div className="container mx-auto max-w-6xl px-4">
-        <h2 className="text-4xl text-[#1F2937] md:text-6xl">Consultation fees</h2>
-        <p className="mt-3 max-w-4xl text-base text-[#4B5563] md:text-xl">
-          Choose face to face or telehealth for each service. See what you pay on the day and what it costs you after
-          your Medicare rebate.*
+        <h2 className="text-4xl font-normal text-[#1F2937] md:text-6xl">
+          <span className="text-secondary italic font-normal">Transparent,</span> consultation fees
+        </h2>
+        <p className="mt-3 max-w-4xl text-[#4B5563]">
+          {!only && <>Choose the consultation that feels right for you, in person or from home.<br /></>}
+          No hidden costs, just clear pricing and what you’ll pay after your Medicare rebate.*
         </p>
 
-        {SERVICES.map((service) => (
+        {SERVICES.filter((service) => !only || service.id === only).map((service) => (
           <div key={service.id} className="mt-12 md:mt-16">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-              <h3 className={cn("text-3xl font-medium md:text-4xl", service.titleClass)}>{service.title}</h3>
+              <h3 className="text-3xl font-medium text-[#1F2937] md:text-4xl">{service.title}</h3>
               <ModeToggle id={service.id} mode={modes[service.id]} onChange={(m) => setModes((s) => ({ ...s, [service.id]: m }))} />
             </div>
             <div className="grid gap-5 md:grid-cols-2">
@@ -236,12 +234,6 @@ export function PricingSection() {
             </div>
           </div>
         ))}
-
-        <p className="mt-10 max-w-3xl text-sm text-[#4B5563]">
-          {anyF2F &&
-            "*Eligible Medicare cardholders. Rebate amounts adjust each year. Full fee paid on the day, rebate claimed from Medicare. "}
-          See <TermsLink>terms and conditions</TermsLink> for more information.
-        </p>
       </div>
     </section>
     </MotionConfig>

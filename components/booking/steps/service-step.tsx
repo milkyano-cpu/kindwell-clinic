@@ -6,7 +6,7 @@ const services: { value: ServiceType; label: string; description: string }[] = [
   {
     value: "alternative-medicine",
     label: "Alternative Medicine",
-    description: "Consult a practitioner about alternative treatment options.",
+    description: "Consult a doctor about alternative treatment options.",
   },
   {
     value: "smoking-cessation",

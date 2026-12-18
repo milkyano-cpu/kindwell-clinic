@@ -1,24 +1,30 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 
-// Services / Medical Team / About Us have no pages yet, so they are plain text (Raihan, 16 Dec)
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+const services = [
+  { href: "/services/alternative-medicine", title: "Alternative Medicine" },
+  { href: "/services/smoking-cessation", title: "Smoking Cessation" },
+];
+
 // Same-page section links: scroll every click, even when the URL already has that #hash
 function jumpTo(e: React.MouseEvent, id: string, after?: () => void) {
   after?.();
-  if (window.location.pathname !== "/") return;
+  if (!document.getElementById(id)) return;
   e.preventDefault();
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  document.getElementById(id)?.scrollIntoView({ behavior: "auto" });
 }
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const navLinkClass = "relative text-sm font-medium text-muted-foreground transition-all duration-300 hover:text-primary after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full";
+  const navLinkClass = "relative text-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-primary after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-primary after:transition-[width] after:duration-300 hover:after:w-full";
   return (
     <>
-     <header className="fixed top-0 left-0 right-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+     <header onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }} className="fixed top-0 left-0 right-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         
         {/* Navbar */}
         <div className="container mx-auto flex items-center justify-between px-4 py-5">
@@ -27,6 +33,7 @@ export function Header() {
               href="/"
               className="flex items-center space-x-2"
               aria-label="Go to homepage"
+              onClick={() => setOpen(false)}
             >
               <svg
                 className="h-10"
@@ -99,31 +106,33 @@ export function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-12">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-12">
             <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works")} className={navLinkClass}>
               How it works
             </Link>
 
-            <span className={`${navLinkClass} cursor-default`}>
-              Services
-            </span>
-
-            <span className={`${navLinkClass} cursor-default`}>
-              Medical Team
-            </span>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger className={navLinkClass + " flex cursor-pointer items-center gap-1"}>
+                Services <ChevronDown aria-hidden="true" size={14} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" sideOffset={14} className="rounded-xl bg-white p-2">
+                {services.map(({ href, title }) => (
+                  <DropdownMenuItem key={href} asChild className="cursor-pointer rounded-lg px-4 py-3 focus:bg-[#EDF1FF]">
+                    <Link href={href}>{title}</Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing")} className={navLinkClass}>
               Pricing
             </Link>
 
-            <span className={`${navLinkClass} cursor-default`}>
-              About Us
-            </span>
 
             <Link href="/#faq" onClick={(e) => jumpTo(e, "faq")} className={navLinkClass}>
-              FAQ's
+              FAQs
             </Link>
-          <Button asChild className="bg-[#FF8D54] hover:bg-[#FF8D54]/90 rounded-xl h-8 ml-4">
+          <Button asChild className="bg-[#FF8D54] hover:bg-[#FF8D54]/90 rounded-xl h-9 lg:ml-4">
             <Link href="/booking">Book Now</Link>
           </Button>
           </nav>
@@ -133,21 +142,31 @@ export function Header() {
               variant="ghost"
               size="icon"
               className="md:hidden h-10 w-10 p-0"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls={open ? "mobile-nav" : undefined}
               onClick={() => setOpen(!open)}
             >
-              <Menu className="!h-7 !w-7" strokeWidth={2.25} />
+              {open ? <X /> : <Menu className="!h-7 !w-7" strokeWidth={2.25} />}
             </Button>
               {open && (
-                <div className="absolute left-0 top-full z-50 h-[calc(100vh-100%)] w-full overflow-y-auto bg-white shadow-xl md:hidden">
-                  <nav className="flex flex-col p-6 space-y-5">
+                <div className="absolute left-0 top-full z-50 h-[calc(100dvh-81px)] w-full overflow-y-auto bg-white shadow-xl md:hidden">
+                  <nav id="mobile-nav" className="flex flex-col p-6 space-y-5">
                     <Link href="/#how-it-works" onClick={(e) => jumpTo(e, "how-it-works", () => setOpen(false))}>How it works</Link>
-                    <span>Services</span>
-                    <span>Medical Team</span>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-2">
+                        Services <ChevronDown className="group-open:rotate-180" size={16} aria-hidden="true" />
+                      </summary>
+                      {services.map(({ href, title }) => (
+                        <Link key={href} href={href} onClick={() => setOpen(false)} className="block px-4 pt-5">
+                          {title}
+                        </Link>
+                      ))}
+                    </details>
                     <Link href="/#pricing" onClick={(e) => jumpTo(e, "pricing", () => setOpen(false))}>Pricing</Link>
-                    <span>About Us</span>
-                    <Link href="/#faq" onClick={(e) => jumpTo(e, "faq", () => setOpen(false))}>FAQ's</Link>
+                    <Link href="/#faq" onClick={(e) => jumpTo(e, "faq", () => setOpen(false))}>FAQs</Link>
 
-                    <Button className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">
+                    <Button asChild className="mt-4 bg-[#FF8D54] hover:bg-[#FF8D54]/90">
                       <Link href="/booking">Book Now</Link>
                     </Button>
                   </nav>

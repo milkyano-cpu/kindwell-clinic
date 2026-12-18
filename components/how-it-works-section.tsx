@@ -14,14 +14,14 @@ const steps = [
     image: "/works2-laptop.jpg",
     title: "Book an Appointment",
     description:
-      "Choose a time that suits you — in-clinic or via telehealth.",
+      "Choose a time that suits you, in-clinic or via telehealth.",
   },
   {
     number: 3,
     image: "/works3-consult.jpg",
-    title: "Consult with a Qualified Practitioner",
+    title: "Consult with a Qualified Doctor",
     description:
-      "Speak with an experienced nurse practitioner or doctor to assess your needs.",
+      "Speak with an experienced doctor to assess your needs.",
   },
   {
     number: 4,
@@ -39,92 +39,53 @@ const steps = [
   },
 ];
 
-export function HowItWorksSection() {
+export function HowItWorksSection({ compact = false }: { compact?: boolean }) {
   return (
     <section
       id="how-it-works"
-      className="py-24 scroll-mt-[81px]"
-      style={{
-        background:
-          "#6E78FF",
-      }}
+      className="scroll-mt-[81px] bg-[linear-gradient(180deg,#fff_0%,#dddfff_25%,#d8dbff_47%,#fdf0e4_100%)] pt-20 pb-24 md:py-36"
     >
-      <div className="container mx-auto px-4">
-        {/* Heading */}
-        <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold text-white">
-            How it works
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="mb-12 text-center md:mb-16">
+          <h2 className="text-4xl font-normal text-[#1F2937] md:text-6xl">
+            How it <span className="text-secondary italic font-normal">works</span>
           </h2>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-base text-balance text-[#4B5563] md:text-xl">
+            Know what to expect at Kindwell, from your first booking to ongoing reviews and every check-in in between.
+          </p>
         </div>
-
-        {/* Desktop */}
-        <div className="hidden md:block max-w-7xl mx-auto">
-          {/* Row 1 */}
-          <div className="flex justify-center gap-10 mb-10">
-            {steps.slice(0, 2).map((step) => (
-              <StepCard key={step.number} step={step} />
-            ))}
-          </div>
-
-          {/* Row 2 */}
-          <div className="flex justify-center gap-10">
-            {steps.slice(2).map((step) => (
-              <StepCard key={step.number} step={step} />
-            ))}
-          </div>
-        </div>
-
-        {/* Mobile */}
-        <div className="flex flex-col items-center gap-8 md:hidden">
+        <ol className={compact
+          ? "flex flex-wrap justify-center gap-4"
+          : "grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-6 lg:gap-8"}>
           {steps.map((step) => (
-            <StepCard key={step.number} step={step} />
+            <li key={step.number} className={compact
+              ? "w-full max-w-[355px] sm:w-[45%] md:w-[30%] lg:flex-1"
+              : "w-full max-w-[355px] sm:last:col-span-2 lg:col-span-2 lg:first:col-start-2"}>
+              <StepCard step={step} compact={compact} />
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-function StepCard({
-  step,
-}: {
-  step: {
-    number: number;
-    image: string;
-    title: string;
-    description: string;
-  };
-}) {
+function StepCard({ step, compact }: { step: typeof steps[number]; compact: boolean }) {
   return (
-    <Card className="w-full max-w-[355px] rounded-[32px] border-0 bg-white shadow-none">
-      <CardContent className="p-5">
-        {/* Image */}
-        <div className="relative h-[185px] overflow-hidden rounded-3xl">
-          <Image
-            src={step.image}
-            alt={step.title}
-            fill
-            className="object-cover"
-          />
+    <Card className="h-full gap-0 rounded-[32px] border-0 bg-white py-0 shadow-none">
+      <CardContent className={compact ? "p-3.5 pb-6 text-center" : "p-5 pb-8 text-center"}>
+        <div className={compact ? "relative aspect-[4/3] overflow-hidden rounded-3xl" : "relative h-[185px] overflow-hidden rounded-3xl"}>
+          <Image src={step.image} alt={step.title} fill sizes="(max-width: 640px) 90vw, 355px" className="object-cover" />
         </div>
-
-          {/* Number */}
-          <div className="flex justify-center mt-5 mb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#6774F6] text-sm font-bold text-white">
-              {step.number}
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="text-center">
-          <h3 className="text-[20px] font-bold leading-tight text-[#2F2F2F]">
-            {step.title}
-          </h3>
-
-          <p className="mt-3 text-[16px] leading-6 text-[#5E5E5E]">
-            {step.description}
-          </p>
-        </div>
+        <span aria-hidden="true" className="mx-auto mt-5 mb-4 grid size-9 place-items-center rounded-full bg-[#5B5FE8] text-sm font-bold text-white">
+          {step.number}
+        </span>
+        <h3 className={compact ? "text-lg leading-tight font-bold text-[#2F2F2F]" : "text-xl leading-tight font-bold text-[#2F2F2F]"}>
+          {step.title}
+        </h3>
+        <p className={compact ? "mt-3 text-sm leading-6 text-[#555]" : "mt-3 text-base leading-6 text-[#555]"}>
+          {step.description}
+        </p>
       </CardContent>
     </Card>
   );

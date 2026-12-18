@@ -1,45 +1,24 @@
+import { ContactButton } from "@/components/contact-button";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Phone, Shield, Users, Award, Heart } from "lucide-react";
+import { Phone } from "lucide-react";
+import { HeroVideo } from "@/components/hero-video";
 
 export function HeroSection() {
   return (
-    <section className="relative pt-20 pb-36 lg:pt-28 lg:pb-52 overflow-hidden">
+    <section className="relative flex min-h-[calc(100svh-81px)] flex-col justify-center overflow-hidden py-14 md:py-24">
       {/* Hero video (Devid's stock video, Davin 10 Dec: "Top banner - video"), darkened so the text reads */}
-      <div className="absolute inset-0 z-0">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster="/hero-poster.jpg"
-          className="h-full w-full object-cover object-bottom"
-        >
-          <source src="/hero.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/60" />
-      </div>
+      <HeroVideo />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center flex flex-col justify-center items-center">
 
-        {/* Desktop */}
-        <h1 className="hidden md:block text-6xl font-bold text-white mb-6 drop-shadow leading-tight">
-          Your Wellness Journey
-          <br />
-          Starts <span className="text-secondary italic font-normal">Today</span>
-        </h1>
+          <h1 className="mb-6 text-balance text-[clamp(2.25rem,10vw,3rem)] leading-tight font-bold text-white drop-shadow md:text-6xl">
+            Your Wellness<br className="md:hidden" />{" "}
+            Journey<br className="hidden md:block" />{" "}
+            Starts<br className="md:hidden" />{" "}<span className="text-secondary italic font-normal">Today</span>
+          </h1>
 
-        {/* Mobile */}
-        <h1 className="block md:hidden text-5xl font-bold text-white mb-6 drop-shadow leading-tight">
-          Your Wellness
-          <br />
-          Journey Starts
-          <br />
-          <span className="text-secondary italic font-normal">Today</span>
-        </h1>
-
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-white mb-8 max-w-2xl mx-auto">
             Kindwell offers affordable, compassionate care from qualified
             professionals - in person or online.
           </p>
@@ -48,31 +27,31 @@ export function HeroSection() {
             <Button
               asChild
               variant="outline"
-              className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white flex-1 rounded-xl"
+              className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white sm:flex-1 rounded-xl"
             >
-              <a href="tel:0399896930">
+              <ContactButton>
                 <Phone className="w-5 h-5 mr-2" />
                 Call Us
-              </a>
+              </ContactButton>
             </Button>
 
             <Button
               asChild
-              className="h-14 text-lg font-semibold flex-1 rounded-xl bg-secondary hover:bg-secondary/90 text-white"
+              className="h-14 text-lg font-semibold sm:flex-1 rounded-xl bg-secondary hover:bg-secondary/90 text-white"
             >
               <a href="/booking">Book Now</a>
             </Button>
           </div>
 
           <div className="mt-2 text-center">
-            <span className="text-sm italic text-white/70">
+            <span className="text-sm italic text-white/95">
               125+ Satisfied Customers
             </span>
           </div>
 
-          <div className="relative mt-12 md:mt-6">
+          <div className="relative mt-5 h-12 w-5 md:h-16 md:w-6">
             <svg
-              className="w-6 absolute animate-pulse md:-bottom-20"
+              aria-hidden="true" className="h-full w-full motion-safe:animate-pulse"
               viewBox="0 0 22 63"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"

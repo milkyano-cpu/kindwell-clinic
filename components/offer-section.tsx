@@ -2,19 +2,19 @@ import { Button } from "@/components/ui/button";
 
 export function OfferSection() {
   return (  
-        <section className="bg-gradient-to-b from-[#E6F4D3] to-[#FFE8D4] py-16 px-4">
+        <section className="bg-gradient-to-b from-[#fdf0e4] to-[#FBF3EE] py-16 px-4">
           <div className="text-center flex flex-col justify-center items-center gap-8">
             <div>
-              <h3 className="text-2xl font-semibold text-foreground italic mb-4">
-                What's next?
-              </h3>
+              <h2 className="text-4xl font-normal text-[#1F2937] md:text-6xl mb-4">
+                What’s <span className="italic font-normal">next</span>?
+              </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Book now to speak with an experienced doctor
               </p>
             </div>
 
             <img
-              className="md:w-1/2 rounded-3xl"
+              className="w-full md:w-2/3 lg:w-1/2 max-w-5xl rounded-3xl"
               src="/whats-next-surf.jpg"
               alt="Two surfers high-fiving in the ocean"
             />
