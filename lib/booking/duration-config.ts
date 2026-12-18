@@ -5,7 +5,7 @@ type DurationMap = Record<ServiceType, Record<VisitType, number | null>>;
 
 const telehealthDurations: DurationMap = {
   "alternative-medicine": { initial: 20, "follow-up": 10 },
-  "smoking-cessation": { initial: null, "follow-up": null }, // TH not offered for smoking-ces
+  "smoking-cessation": { initial: 10, "follow-up": 10 },
 };
 
 const f2fDurations: DurationMap = {

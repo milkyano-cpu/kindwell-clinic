@@ -1,5 +1,4 @@
 "use client";
-import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import type { ConsultationMode, StepProps } from "@/lib/booking/types";
 
@@ -16,17 +15,8 @@ const MODES: { value: ConsultationMode; label: string; desc: string }[] = [
   },
 ];
 
-// No duration choice: Klein (26 Nov) wants new patients on 20 min and follow-ups on 10, set by the server.
+// Duration comes from the selected doctor’s appointment type.
 export function ConsultationModeStep({ data, update, next, back }: StepProps) {
-  const isSmokingCes = data.service === "smoking-cessation";
-
-  // If user previously selected telehealth but switched service to smoking-ces, reset
-  useEffect(() => {
-    if (isSmokingCes && data.consultationMode === "telehealth") {
-      update({ consultationMode: null, duration: null });
-    }
-  }, [isSmokingCes]);
-
   const handleModeSelect = (mode: ConsultationMode) => {
     update({ consultationMode: mode, duration: null });
   };
@@ -46,17 +36,12 @@ export function ConsultationModeStep({ data, update, next, back }: StepProps) {
 
       <div className="space-y-4 text-left">
         {MODES.map((opt) => {
-          const disabled = opt.value === "telehealth" && isSmokingCes;
           return (
             <button
               key={opt.value}
-              disabled={disabled}
+              aria-pressed={data.consultationMode === opt.value}
               onClick={() => handleModeSelect(opt.value)}
-              className={`w-full flex items-center gap-4 rounded-xl border border-[#6E78FF] bg-white p-4 transition-colors ${
-                disabled
-                  ? "opacity-40 cursor-not-allowed"
-                  : "hover:bg-[#6E78FF]/5"
-              }`}
+              className="flex w-full items-center gap-4 rounded-xl border border-[#6E78FF] bg-white p-4 transition-colors hover:bg-[#6E78FF]/5"
             >
               <span
                 className={`h-8 w-8 flex-shrink-0 rounded-full border-2 border-[#6E78FF] ${
@@ -68,11 +53,6 @@ export function ConsultationModeStep({ data, update, next, back }: StepProps) {
                   {opt.label}
                 </span>
                 <span className="block text-sm text-muted-foreground">{opt.desc}</span>
-                {disabled && (
-                  <span className="block text-xs text-muted-foreground mt-0.5">
-                    Not available for Smoking Cessation
-                  </span>
-                )}
               </span>
             </button>
           );

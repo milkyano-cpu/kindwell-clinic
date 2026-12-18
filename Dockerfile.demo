@@ -8,5 +8,10 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN cp scripts/demo.env .env.production && pnpm build
 ENV NODE_ENV=production PORT=3017
+# Local mock identifiers only. The production image does not use these.
+ENV MEDIRECORDS_APPT_TYPE_SMK_CES_TH=aaaaaaaa-0000-4000-8000-000000000009
+ENV MEDIRECORDS_APPT_TYPE_SMK_CES_TH_FU=aaaaaaaa-0000-4000-8000-000000000010
+ENV STRIPE_PRICE_SMOKING_INITIAL_TELEHEALTH=price_smk_th_init
+ENV STRIPE_PRICE_SMOKING_FOLLOWUP_TELEHEALTH=price_smk_th_fu
 EXPOSE 3017
 CMD ["sh", "-c", "node scripts/mock-services.mjs & exec node_modules/.bin/next start -p 3017"]

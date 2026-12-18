@@ -28,7 +28,7 @@ function providerDisplayName(p: Provider): string {
 const ANY_DOCTOR = "any";
 
 export function ProviderStep({ data, update, next, back }: StepProps) {
-  const isInitial = data.visitType === "initial";
+  const allowAnyDoctor = data.visitType === "initial" && data.service !== "smoking-cessation";
 
   const [providers, setProviders] = useState<Provider[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,9 +49,9 @@ export function ProviderStep({ data, update, next, back }: StepProps) {
 
   useEffect(() => { fetchProviders(); }, []);
 
-  const canContinue = isInitial
-    ? selected !== null // any selection (specific or ANY_DOCTOR)
-    : selected !== null && selected !== ANY_DOCTOR; // must pick specific doctor
+  const canContinue = !loading && !error && providers.length > 0 && (
+    (allowAnyDoctor && selected === ANY_DOCTOR) || providers.some((p) => p.id === selected)
+  );
 
   const handleNext = () => {
     if (selected === ANY_DOCTOR) {
@@ -73,7 +73,7 @@ export function ProviderStep({ data, update, next, back }: StepProps) {
           Choose your doctor.
         </h1>
         <p className="text-sm text-muted-foreground">
-          {isInitial
+          {allowAnyDoctor
             ? "Select a preferred doctor, or continue with no preference."
             : "Select the doctor you'd like to see."}
         </p>
@@ -96,7 +96,7 @@ export function ProviderStep({ data, update, next, back }: StepProps) {
 
       {!loading && !error && (
         <div className="space-y-3 text-left">
-          {isInitial && (
+          {allowAnyDoctor && providers.length > 0 && (
             <button
               onClick={() => setSelected(ANY_DOCTOR)}
               className={`w-full flex items-center gap-4 rounded-xl border border-[#6E78FF] bg-white p-4 transition-colors hover:bg-[#6E78FF]/5`}

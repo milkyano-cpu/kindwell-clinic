@@ -28,8 +28,7 @@ const providers = [
 const telehealthHours = {
   [providers[0].id]: [{ dayOfWeek: 3, startTime: '09:00', endTime: '13:00' }, { dayOfWeek: 6, startTime: '09:00', endTime: '13:00' }],
   [providers[1].id]: [{ dayOfWeek: 2, startTime: '13:00', endTime: '17:00' }, { dayOfWeek: 5, startTime: '13:00', endTime: '17:00' }],
-  [providers[2].id]: [{ dayOfWeek: 8, startTime: '09:00', endTime: '17:00' }],
-  [providers[3].id]: [{ dayOfWeek: 4, startTime: '09:00', endTime: '17:00' }],
+  // Non-doctor accounts have no bookable sessions.
 }
 // Shown on the checkout page; the real names come from Kindwell's Stripe products
 const productNames = {
@@ -37,21 +36,25 @@ const productNames = {
   price_alt_f2f_init: 'Alternative Medicine · Face to Face · Initial consultation (20 min)',
   price_alt_th_fu: 'Alternative Medicine · Telehealth · Follow-up (10 min)',
   price_alt_f2f_fu: 'Alternative Medicine · Face to Face · Follow-up (10 min)',
+  price_smk_th_init: 'Smoking Cessation · Telehealth · Initial consultation (10 min)',
+  price_smk_th_fu: 'Smoking Cessation · Telehealth · Follow-up (10 min)',
   price_smk_f2f_init: 'Smoking Cessation · Initial consultation',
   price_smk_f2f_fu: 'Smoking Cessation · Follow-up',
 }
-const TYPE = (n) => `aaaaaaaa-0000-4000-8000-00000000000${n}`
+const TYPE = (n) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, "0")}`
 // Same names and lengths as Kindwell's real MediRecords appointment types (read 8 Dec); ids match scripts/demo.env
 const appointmentTypes = [
   [1, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 10], [2, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 15],
   [3, 'Initial Consultation (Alternative Medicine) TELEHEALTH', 20], [4, 'Initial Consultation (Alternative Medicine) FACE TO FACE', 20],
-  [5, 'Initial Consultation (Smoking Cessation) FACE TO FACE', 15], [6, 'Review Consultation (Alternative Medicine) TELEHEALTH', 10],
+  [5, 'Initial Consultation (Smoking Cessation) FACE TO FACE', 10], [6, 'Review Consultation (Alternative Medicine) TELEHEALTH', 10],
   [7, 'Review Consultation (Alternative Medicine) FACE TO FACE', 10], [8, 'Review Consultation (Smoking Cessation) FACE TO FACE', 10],
+  [9, 'Initial Consultation (Smoking Cessation) TELEHEALTH', 10],
+  [10, 'Review Consultation (Smoking Cessation) TELEHEALTH', 10],
 ].map(([n, name, min]) => ({ id: TYPE(n), name, duration: `${min} minutes`, activeStatus: 1 }))
 // How Kindwell would set doctors up in MediRecords: types a doctor's sessions exclude.
 // Dr Kwan Lee: telehealth only, 10-minute consults. Dr Goh: 20-minute new patients.
 const excludedTypes = {
-  '520e6118-efa8-4dbf-b139-4c1515b438f4': [2, 3, 4, 5, 7, 8].map(TYPE),
+  '520e6118-efa8-4dbf-b139-4c1515b438f4': [2, 3, 4, 5, 7, 8, 9, 10].map(TYPE),
   '717e93e3-2412-4dcd-9b1f-92ed88b28c5e': [1, 2].map(TYPE),
 }
 const RETURNING = { id: '22222222-2222-4222-8222-000000000001', email: 'returning.test@example.com', mobile: '0400000099' }
@@ -59,6 +62,7 @@ const RETURNING = { id: '22222222-2222-4222-8222-000000000001', email: 'returnin
 const prices = {
   price_alt_th_init_10: 8900, price_alt_th_init_15: 8900, price_alt_th_init_20: 8900,
   price_alt_f2f_init: 11900, price_alt_th_fu: 5900, price_alt_f2f_fu: 5900,
+  price_smk_th_init: 5900, price_smk_th_fu: 4900,
   price_smk_f2f_init: 5900, price_smk_f2f_fu: 4900,
 }
 
@@ -241,4 +245,4 @@ const server = http.createServer(async (req, res) => {
   json(res, 404, { error: `mock: no route for ${req.method} ${path}` })
 })
 
-server.listen(PORT, () => console.log(`mock MediRecords + Stripe on http://localhost:${PORT}`))
+server.listen(PORT, process.env.MOCK_HOST, () => console.log(`mock MediRecords + Stripe on http://localhost:${PORT}`))
