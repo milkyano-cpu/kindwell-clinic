@@ -110,7 +110,7 @@ export function DateTimeStep({ data, update, next, back }: StepProps) {
     <div className="space-y-6 text-center">
       <h1 className="text-4xl font-bold text-[#6E78FF] text-balance">Pick a date and time.</h1>
       <p className="text-muted-foreground text-sm">
-        Choose a slot that suits you. We'll hold it while you finish.
+        Choose a sample time. No appointment will be made.
       </p>
 
       {/* Date picker */}

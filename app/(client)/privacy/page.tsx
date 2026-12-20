@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <main className="bg-[#FBF3EE] pt-[81px]">
         <article className="mx-auto max-w-3xl px-5 py-16 leading-relaxed text-[#374151] md:py-24 md:text-lg">
           <h1 className="text-4xl text-[#1F2937] md:text-5xl">Kindwell Clinic – Privacy Policy</h1>
-          <p className="mt-4">Last updated: 16 December 2026</p>
+          <p className="mt-4">Draft for review · 16 December 2026</p>
           <section className="mt-10 space-y-4">
             <h2 className="text-2xl font-semibold text-[#1F2937]">1. About this policy</h2>
             <p>Tripharma Co. Pty Ltd (ABN 86 668 164 314), trading as Kindwell Clinic ("Kindwell", "we", "us"), is committed to protecting your privacy. We handle personal and health information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles. Questions about this policy can be sent to <a className="underline underline-offset-4" href="mailto:clinic@kindwell.com.au">clinic@kindwell.com.au</a>.</p>

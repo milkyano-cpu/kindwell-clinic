@@ -69,7 +69,7 @@ export default function TermsPage() {
     <>
       <main className="bg-[#FBF3EE] pt-[81px]">
         <div className="container mx-auto max-w-3xl px-4 py-16 md:py-24">
-          <p className="mb-6 text-sm text-[#9CA3AF]">Placeholder. Final terms to be supplied by Kindwell Clinic.</p>
+          <p className="mb-6 text-sm text-[#9CA3AF]">Draft for review. Kindwell will supply the final consent and pricing terms.</p>
           <h1 className="text-4xl text-[#1F2937] md:text-5xl">Terms and conditions</h1>
           {SECTIONS.map((s) => (
             <section key={s.title} className="mt-10">

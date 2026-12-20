@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
   const service = req.nextUrl.searchParams.get('service') as ServiceType | null
 
   // Mobile only: the clinic files every patient under one shared email address (Davin, 10 Dec)
+  if (!['0400000099','0400000001'].includes(mobile || '')) return NextResponse.json({error:'Use a demo number'}, {status:400})
   if (!mobile) return NextResponse.json({ error: 'mobile required' }, { status: 400 })
   if (!service || !VALID_SERVICES.includes(service))
     return NextResponse.json({ error: 'valid service required' }, { status: 400 })

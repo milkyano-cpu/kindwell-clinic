@@ -48,18 +48,30 @@ export function FirstVisitStep({ data, update, next, back }: StepProps) {
     <div className="space-y-6 text-center">
       <h1 className="text-4xl font-bold text-[#6E78FF] text-balance">Let&apos;s get you booked.</h1>
       <p className="text-muted-foreground text-sm">
-        We&apos;ll use your mobile number to check if you&apos;re a returning patient.
+        Choose a sample patient to see how the clinic checks for a previous visit.
       </p>
 
       <div className="space-y-4 text-left">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium">Mobile number</label>
+          <fieldset className="mb-4">
+            <legend className="mb-2 text-sm font-medium">Demo only · no patient records</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {[["First visit","0400000001"],["Review","0400000099"]].map(([label,number]) => (
+                <button type="button" key={label} aria-pressed={mobile===number}
+                  onClick={() => { setMobile(number); setErrors({}); }}
+                  className="rounded-xl border border-[#565ed0] p-3 font-medium text-[#484fbc] aria-pressed:bg-[#565ed0] aria-pressed:text-white">
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <label htmlFor="sample" className="text-sm font-medium">Sample mobile number</label>
           <div className={`flex rounded-lg border focus-within:ring-1 ${errors.mobile ? "border-red-400 focus-within:ring-red-400" : "border-gray-300 focus-within:ring-[#6E78FF]"}`}>
             <span className="flex items-center px-3 text-sm text-gray-500 border-r">AU</span>
             <input
               type="tel"
               value={mobile}
-              placeholder="04xxxxxxxxx"
+              id="sample" readOnly placeholder="Select a sample above"
               maxLength={11}
               disabled={loading}
               onChange={(e) => { setMobile(e.target.value); setErrors((p) => ({ ...p, mobile: undefined })); }}

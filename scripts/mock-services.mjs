@@ -68,7 +68,8 @@ const prices = {
 
 const state = {
   patients: [{ id: RETURNING.id, firstName: 'Jamie', lastName: 'Taylor', email: RETURNING.email, mobilePhone: RETURNING.mobile }],
-  appointments: [{ id: crypto.randomUUID(), practiceId: PRACTICE, patientId: RETURNING.id, appointmentTypeId: TYPE(4), scheduleTime: '2026-10-01T10:00', appointmentStatus: 7, providerId: providers[0].id, notes: null }],
+  appointments: [{id:crypto.randomUUID(),practiceId:PRACTICE,patientId:RETURNING.id,appointmentTypeId:TYPE(9),scheduleTime:'2026-10-05T13:00',appointmentStatus:7,providerId:providers[1].id,notes:null},
+    { id: crypto.randomUUID(), practiceId: PRACTICE, patientId: RETURNING.id, appointmentTypeId: TYPE(4), scheduleTime: '2026-10-01T10:00', appointmentStatus: 7, providerId: providers[0].id, notes: null }],
   settings: [], addresses: [], relationships: [], correspondence: [], sessions: [], requests: [],
 }
 

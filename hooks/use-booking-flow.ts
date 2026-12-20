@@ -56,7 +56,7 @@ export function useBookingFlow(preset?: Preset) {
   useEffect(() => {
     const saved = readSession();
     // A pricing or service link must not restore a different service or mode.
-    if (saved && (!preset?.service || preset.service === saved.data.service)
+    if (saved && !preset?.service && !preset?.consultationMode && saved.stepIndex === 0
       && (!preset?.consultationMode || preset.consultationMode === saved.data.consultationMode)) {
       const savedSteps = getSteps(saved.data.visitType ?? "initial", saved.data.service);
       const savedStep = savedSteps[saved.stepIndex];

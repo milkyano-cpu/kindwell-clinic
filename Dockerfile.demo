@@ -6,6 +6,12 @@ RUN npm i -g pnpm@9
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# Isolated review. Both mock clients must stay within the demo container.
+ENV DEMO_MODE=1 DEMO_LIVE_READS="" MOCK_HOST=127.0.0.1 MOCK_PORT=4010 STRIPE_MOCK_PORT=4010
+ENV MEDIRECORDS_BASE_URL=http://127.0.0.1:4010 MEDIRECORDS_APPOINTMENTS_URL=http://127.0.0.1:4010
+ENV MEDIRECORDS_PRACTICE_ID=00000000-0000-4000-8000-000000000000
+ENV MEDIRECORDS_TELEHEALTH_ONLY_PROVIDER_IDS=520e6118-efa8-4dbf-b139-4c1515b438f4
+ENV NODE_OPTIONS=--dns-result-order=ipv4first
 RUN cp scripts/demo.env .env.production && pnpm build
 ENV NODE_ENV=production PORT=3017
 # Local mock identifiers only. The production image does not use these.

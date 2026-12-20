@@ -43,6 +43,25 @@ interface BookingFlowProps {
 export function BookingFlow({ initialService, initialMode }: BookingFlowProps) {
   const flow = useBookingFlow({ service: initialService, consultationMode: initialMode });
   const StepComponent = STEP_COMPONENTS[flow.currentStep];
+  if (flow.hydrated && ["patient-details", "referring-gp", "intake", "questionnaire", "confirm-payment", "confirmed"].includes(flow.currentStep)) {
+    const d = flow.data;
+    return <main className="mx-auto max-w-lg px-5 py-16 text-[#1F2937]">
+      <p className="mb-2 text-sm font-semibold text-[#4f55c3]">Booking preview</p>
+      <h1 className="text-4xl font-semibold">Consultation summary</h1>
+      <div className="my-7 space-y-3 rounded-3xl bg-[#EDF1FF] p-6">
+        <p className="text-lg font-semibold">{d.service === "smoking-cessation" ? "Smoking Cessation" : "Alternative Medicine"}</p>
+        <p>{d.visitType === "initial" ? "Initial consultation" : "Review consultation"} · {d.consultationMode === "telehealth" ? "Telehealth" : "Face to face"}</p>
+        <p>{d.providerName || "No preferred doctor"}</p>
+        <p>{d.slot && new Date(d.slot).toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"short"})} · Melbourne</p>
+        <p className="text-2xl">{d.duration} minutes · {d.grossCents != null ? "A$" + (d.grossCents/100).toFixed(2) : "Fee pending"}</p>
+      </div>
+      <p>This preview stops before patient details and payment. No appointment has been booked.</p>
+      <div className="mt-6 flex gap-4">
+        <button onClick={flow.back} className="rounded-xl border px-4 py-3">Change time</button>
+        <a href="/" onClick={()=>sessionStorage.removeItem("kindwell-booking")} className="rounded-xl bg-[#5258cc] px-5 py-3 text-white">Back to Kindwell</a>
+      </div>
+    </main>;
+  }
   const isWide = WIDE_STEPS.includes(flow.currentStep);
 
   if (!flow.hydrated) return <div className="min-h-screen" />;

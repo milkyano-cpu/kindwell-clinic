@@ -28,7 +28,7 @@ function providerDisplayName(p: Provider): string {
 const ANY_DOCTOR = "any";
 
 export function ProviderStep({ data, update, next, back }: StepProps) {
-  const allowAnyDoctor = data.visitType === "initial" && data.service !== "smoking-cessation";
+  const allowAnyDoctor = false;
 
   const [providers, setProviders] = useState<Provider[]>([]);
   const [loading, setLoading] = useState(true);

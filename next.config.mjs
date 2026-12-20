@@ -1,10 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
+  experimental: { cpus: 3 },
+  async headers() {
+    return [{ source: '/:path*', headers: [
+      {key:'Content-Security-Policy',value:"connect-src 'self'; frame-src 'none'; form-action 'none'; object-src 'none'"},
+      {key:'X-Robots-Tag',value:'noindex, nofollow'}
+    ] }]
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   images: {
     unoptimized: true,

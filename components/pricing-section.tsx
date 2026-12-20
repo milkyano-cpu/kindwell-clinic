@@ -112,7 +112,7 @@ function ModeToggle({ id, mode, onChange }: { id: string; mode: ConsultationMode
 
 function ConsultCard({ service, consult, index, mode }: { service: Service; consult: Consult; index: number; mode: ConsultationMode }) {
   const initial = consult.kind === "initial";
-  const mins = consult.minutes[mode];
+  const mins = service.id === "alternative-medicine" && initial && mode === "telehealth" ? "10 or 20" : consult.minutes[mode];
   const f2f = mode === "face-to-face";
   const price = f2f ? consult.price : service.telehealthPrices[index];
 
@@ -141,7 +141,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
         <>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white p-3 lg:p-5">
-              <p className="text-xs text-[#4B5563] md:text-sm">Pay on the day</p>
+              <p className="text-xs text-[#4B5563] md:text-sm">Consultation fee</p>
               <p className="mt-1 text-[clamp(1.5rem,7.2vw,1.875rem)] text-[#1F2937] lg:text-5xl">${price}</p>
             </div>
             <div className="rounded-2xl bg-white p-3 lg:p-5">
@@ -153,9 +153,9 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
         </>
       ) : (
         <>
-          <p className="mt-6 flex items-baseline gap-2 text-[#1F2937]">
+          <p className="mt-6 flex flex-wrap items-baseline gap-2 text-[#1F2937]">
             <span className="text-6xl font-light md:text-7xl">${price}</span>
-            <span className="text-lg md:text-xl">/ {mins} mins</span>
+            <span className="text-base md:text-lg">/ {mins} mins</span>
           </p>
           <p className="mt-3 text-sm text-[#4B5563]">
             {TELEHEALTH_NOTE[consult.kind]} See <TermsLink>T&amp;Cs</TermsLink> for more information.
