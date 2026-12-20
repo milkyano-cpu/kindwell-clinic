@@ -5,20 +5,20 @@ import { HeroVideo } from "@/components/hero-video";
 
 export function HeroSection() {
   return (
-    <section className="relative flex min-h-[calc(100svh-81px)] flex-col justify-center overflow-hidden py-14 md:py-24">
+    <section className="relative flex min-h-[calc(100svh-81px)] flex-col justify-center overflow-hidden py-14 md:py-24 max-md:[@media(max-height:740px)]:py-4">
       {/* Hero video (Devid's stock video, Davin 10 Dec: "Top banner - video"), darkened so the text reads */}
       <HeroVideo />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center flex flex-col justify-center items-center">
 
-          <h1 className="mb-6 text-balance text-[clamp(2.25rem,10vw,3rem)] leading-tight font-bold text-white drop-shadow md:text-6xl">
+          <h1 className="mb-6 text-balance text-[clamp(2.25rem,10vw,3rem)] leading-tight font-bold text-white drop-shadow md:text-6xl max-md:[@media(max-height:740px)]:mb-4 max-md:[@media(max-height:740px)]:text-[2rem] max-md:[@media(max-height:740px)]:leading-[1.12]">
             Your Wellness<br className="md:hidden" />{" "}
             Journey<br className="hidden md:block" />{" "}
             Starts<br className="md:hidden" />{" "}<span className="text-secondary italic font-normal">Today</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-white mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-white mb-8 max-w-2xl mx-auto max-md:[@media(max-height:740px)]:text-base max-md:[@media(max-height:740px)]:leading-snug max-md:[@media(max-height:740px)]:mb-5">
             Kindwell offers affordable, compassionate care from qualified
             professionals - in person or online.
           </p>
@@ -49,7 +49,7 @@ export function HeroSection() {
             </span>
           </div>
 
-          <div className="relative mt-5 h-12 w-5 md:h-16 md:w-6">
+          <div className="relative mt-5 h-12 w-5 md:h-16 md:w-6 max-md:[@media(max-height:740px)]:mt-2 max-md:[@media(max-height:740px)]:h-8">
             <svg
               aria-hidden="true" className="h-full w-full motion-safe:animate-pulse"
               viewBox="0 0 22 63"
