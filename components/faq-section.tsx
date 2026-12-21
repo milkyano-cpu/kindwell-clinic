@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     "question": "Can I claim a Medicare rebate?",
-    "answer": "Eligible Medicare cardholders can claim a rebate on selected Kindwell consultations. Face-to-face consultations are eligible. Telehealth consultations are also eligible, as long as you've had at least one face-to-face consultation at Kindwell in the past 12 months. Rebates are $45.05 for consultations under 20 minutes and $87.10 for 20 minutes or longer (as at 1 July 2026). You pay the full fee when you book, and Medicare refunds the rebate to your bank account. Not sure if you qualify? Contact us and we'll check for you."
+    "answer": "Eligible Medicare cardholders can claim a rebate on selected Kindwell consultations. Face-to-face consultations are eligible. Initial telehealth consultations are not eligible. Telehealth reviews may be eligible if you’ve had a face-to-face consultation with us in the last 12 months. Rebates are $45.05 for consultations under 20 minutes and $87.10 for 20 minutes or longer (as at 1 July 2026). You pay the full fee when you book, and Medicare refunds the rebate to your bank account. Not sure if you qualify? Contact us and we'll check for you."
   },
   {
     "question": "Can I cancel or reschedule?",

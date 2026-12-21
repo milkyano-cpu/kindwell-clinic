@@ -145,7 +145,7 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
               <p className="mt-1 text-[clamp(1.5rem,7.2vw,1.875rem)] text-[#1F2937] lg:text-5xl">${price}</p>
             </div>
             <div className="rounded-2xl bg-white p-3 lg:p-5">
-              <p className="text-xs text-[#4B5563] md:text-sm">Your cost after rebate*</p>
+              <p className="text-xs text-[#4B5563] md:text-sm">Your cost after rebate</p>
               <p className="mt-1 text-[clamp(1.5rem,7.2vw,1.875rem)] text-[#2E7D32] lg:text-5xl">{consult.afterRebate}</p>
             </div>
           </div>
@@ -218,7 +218,7 @@ export function PricingSection({ only }: { only?: ServiceType }) {
         </h2>
         <p className="mt-3 max-w-4xl text-[#4B5563]">
           {!only && <>Choose the consultation that feels right for you, in person or from home.<br /></>}
-          No hidden costs, just clear pricing and what you’ll pay after your Medicare rebate.*
+          No hidden costs, just clear pricing and what you’ll pay after your Medicare rebate.
         </p>
 
         {SERVICES.filter((service) => !only || service.id === only).map((service) => (

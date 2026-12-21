@@ -32,9 +32,9 @@ export function SpeakTeamSection() {
     <section aria-label="Care at Kindwell" className="relative isolate overflow-hidden bg-white">
       <div className="absolute inset-x-0 bottom-0 -z-10 h-[470px] md:h-[min(100%,max(640px,66.67vw))]">
         <img
-          src="/stock-two-laughing-in-ocean.jpg"
+          src="/coast-wet-2k.webp"
           alt="Two people laughing together in the ocean"
-          className="absolute inset-0 size-full object-cover object-[53%_center]"
+          className="absolute inset-0 size-full object-cover object-center"
         />
         <div className="absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-white via-white/85 to-transparent md:h-[420px]" />
         <div className="absolute inset-x-0 bottom-0 h-[23%] bg-gradient-to-b from-transparent via-white/60 to-white md:h-[min(25%,20rem)]" />

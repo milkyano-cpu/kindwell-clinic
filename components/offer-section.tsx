@@ -14,8 +14,8 @@ export function OfferSection() {
             </div>
 
             <img
-              className="w-full md:w-2/3 lg:w-1/2 max-w-5xl rounded-3xl"
-              src="/whats-next-surf.jpg"
+              className="aspect-video w-full max-w-5xl rounded-3xl object-cover md:w-2/3 lg:w-1/2"
+              src="/surf-wet-2k.webp"
               alt="Two surfers high-fiving in the ocean"
             />
 
