@@ -158,7 +158,9 @@ function ConsultCard({ service, consult, index, mode }: { service: Service; cons
             <span className="text-base md:text-lg">/ {mins} mins</span>
           </p>
           <p className="mt-3 text-sm text-[#4B5563]">
-            {TELEHEALTH_NOTE[consult.kind]} See <TermsLink>T&amp;Cs</TermsLink> for more information.
+            {TELEHEALTH_NOTE[consult.kind]}
+            {initial ? <br /> : " "}
+            See <TermsLink>T&amp;Cs</TermsLink> for more information.
           </p>
         </>
       )}

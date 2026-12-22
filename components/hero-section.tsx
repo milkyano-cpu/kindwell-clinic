@@ -43,12 +43,6 @@ export function HeroSection() {
             </Button>
           </div>
 
-          <div className="mt-2 text-center">
-            <span className="text-sm italic text-white/95">
-              125+ Satisfied Customers
-            </span>
-          </div>
-
           <div className="relative mt-5 h-12 w-5 md:h-16 md:w-6 max-md:[@media(max-height:740px)]:mt-2 max-md:[@media(max-height:740px)]:h-8">
             <svg
               aria-hidden="true" className="h-full w-full motion-safe:animate-pulse"

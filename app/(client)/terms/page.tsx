@@ -60,11 +60,6 @@ export default function TermsPage() {
             <h2 className="text-2xl font-semibold text-[#1F2937]">Changes to these terms</h2>
             <p>We may update these terms from time to time. The terms published when you book apply to that appointment.</p>
           </section>
-          <section className="mt-10 space-y-4">
-            <h2 className="text-2xl font-semibold text-[#1F2937]">Contact us</h2>
-            <p>Kindwell Clinic, 381 Smith Street, Fitzroy VIC 3065</p>
-            <p><a href="tel:0399896930" className="underline underline-offset-4">(03) 9989 6930</a> · <a href="mailto:clinic@kindwell.com.au" className="underline underline-offset-4">clinic@kindwell.com.au</a></p>
-          </section>
         </article>
       </main>
       <Footer />
