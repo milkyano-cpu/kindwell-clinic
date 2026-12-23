@@ -109,15 +109,16 @@ export function HowItWorksSection() {
             Know what to expect at Kindwell, from your first booking to ongoing reviews and every check-in in between.
           </p>
         </div>
+        {/* Phones: one card, centred. The side padding (half the row minus half a card) lets the first and last card centre too. */}
         <ol
           id="consultation-steps"
           ref={list}
           tabIndex={0}
           aria-label="Five steps to care"
-          className="grid snap-x snap-mandatory auto-cols-[min(84%,310px)] grid-flow-col gap-4 overflow-x-auto rounded-[28px] motion-safe:scroll-smooth [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700 sm:auto-cols-[44%] md:auto-cols-[31%] lg:grid-cols-5 lg:gap-3 xl:gap-5 [&::-webkit-scrollbar]:hidden"
+          className="grid snap-x snap-mandatory auto-cols-[min(78vw,310px)] grid-flow-col gap-4 overflow-x-auto rounded-[28px] max-sm:-mx-4 max-sm:rounded-none max-sm:px-[calc(50%+16px-min(39vw,155px))] motion-safe:scroll-smooth [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700 sm:auto-cols-[44%] md:auto-cols-[31%] lg:grid-cols-5 lg:gap-3 xl:gap-5 [&::-webkit-scrollbar]:hidden"
         >
           {steps.map((step) => (
-            <li key={step.number} className="min-w-0 snap-start">
+            <li key={step.number} className="min-w-0 snap-center sm:snap-start">
               <Card className="h-full gap-0 rounded-[28px] border-0 bg-white py-0 shadow-none">
                 <CardContent className="p-3 pb-6 text-center xl:p-3.5 xl:pb-7">
                   <div className="relative aspect-[3/2] overflow-hidden rounded-[18px]">
