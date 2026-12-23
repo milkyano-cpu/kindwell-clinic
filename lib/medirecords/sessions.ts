@@ -15,7 +15,7 @@ export interface MRRegularSession {
 }
 
 export async function getProviderRegularSessions(providerId: string): Promise<MRRegularSession[]> {
-  const cacheKey = `sessions:${PRACTICE_ID}:${providerId}`
+  const cacheKey = `sessions:v2:${PRACTICE_ID}:${providerId}`
 
   if (redis) {
     const cached = await redis.get<MRRegularSession[]>(cacheKey)
@@ -27,8 +27,9 @@ export async function getProviderRegularSessions(providerId: string): Promise<MR
   )
   const sessions = res.data ?? []
 
+  // 5 minutes, so schedule edits the clinic makes in MediRecords show up soon
   if (redis && sessions.length > 0) {
-    await redis.set(cacheKey, sessions, { ex: 3600 })
+    await redis.set(cacheKey, sessions, { ex: 300 })
   }
 
   return sessions
