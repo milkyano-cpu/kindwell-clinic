@@ -103,7 +103,7 @@ export function QuestionnaireStep({ data, update, next, back }: StepProps) {
       <div className="text-center space-y-1.5">
         <h1 className="text-4xl font-bold text-[#6E78FF] text-balance">Pre-consultation questionnaire.</h1>
         <p className="text-m text-muted-foreground max-w-md mx-auto">
-          This helps your practitioner prepare. The most important questions are first.
+          This helps your doctor prepare. The most important questions are first.
         </p>
       </div>
 

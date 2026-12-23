@@ -52,19 +52,7 @@ export async function deleteAppointment(appointmentId: string): Promise<MRDelete
 }
 
 function getAppointmentTypeIdsForService(service: 'alternative-medicine' | 'smoking-cessation'): Set<string> {
-  const keys = service === 'alternative-medicine'
-    ? [
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_10',
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_15',
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_20',
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_F2F',
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_TH_FU',
-        'MEDIRECORDS_APPT_TYPE_ALT_MED_F2F_FU',
-      ]
-    : [
-        'MEDIRECORDS_APPT_TYPE_SMK_CES_F2F',
-        'MEDIRECORDS_APPT_TYPE_SMK_CES_F2F_FU',
-      ]
+  const keys = Object.keys(APPT_TYPE_INFO).filter(key => APPT_TYPE_INFO[key].service === service)
   return new Set(keys.map(k => process.env[k]).filter(Boolean) as string[])
 }
 
@@ -92,6 +80,8 @@ const APPT_TYPE_INFO: Record<string, AppointmentTypeInfo> = {
   MEDIRECORDS_APPT_TYPE_ALT_MED_TH_15: { service: 'alternative-medicine', type: 'initial', mode: 'telehealth', durationMinutes: 15 },
   MEDIRECORDS_APPT_TYPE_ALT_MED_TH_20: { service: 'alternative-medicine', type: 'initial', mode: 'telehealth', durationMinutes: 20 },
   MEDIRECORDS_APPT_TYPE_ALT_MED_F2F: { service: 'alternative-medicine', type: 'initial', mode: 'face-to-face' },
+  MEDIRECORDS_APPT_TYPE_SMK_CES_TH: { service: 'smoking-cessation', type: 'initial', mode: 'telehealth' },
+  MEDIRECORDS_APPT_TYPE_SMK_CES_TH_FU: { service: 'smoking-cessation', type: 'follow-up', mode: 'telehealth' },
   MEDIRECORDS_APPT_TYPE_SMK_CES_F2F: { service: 'smoking-cessation', type: 'initial', mode: 'face-to-face' },
   MEDIRECORDS_APPT_TYPE_ALT_MED_TH_FU: { service: 'alternative-medicine', type: 'follow-up', mode: 'telehealth' },
   MEDIRECORDS_APPT_TYPE_ALT_MED_F2F_FU: { service: 'alternative-medicine', type: 'follow-up', mode: 'face-to-face' },

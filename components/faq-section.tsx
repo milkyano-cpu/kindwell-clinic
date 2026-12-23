@@ -7,68 +7,58 @@ import {
 
 const faqs = [
   {
-    question: "How much does Kindwell cost?",
-    answer:
-      "Our pricing varies by service and consultation type. Most consultations are eligible for Medicare rebates, significantly reducing your out-of-pocket costs. Eligible Medicare cardholders may claim a rebate of $45.05 for a 10-minute appointment or $87.10 for a 20-minute appointment (Medicare amounts as of 2027).",
+    "question": "Do I need a referral?",
+    "answer": "No referral is needed. However, a GP health summary is highly recommended, as it helps your doctor prescribe accurately."
   },
   {
-    question: "When is payment for the consultation taken?",
-    answer:
-      "Payment is taken at the time of booking your consultation. We accept all major payment methods and will process your Medicare claim automatically where applicable.",
+    "question": "Is there a minimum age?",
+    "answer": "Yes. You must be 18 years or older."
   },
   {
-    question: "What are the ongoing costs for treatment?",
-    answer:
-      "Ongoing costs depend on your individual treatment plan. Review consultations for existing patients are 10 minutes, and eligible Medicare cardholders may claim a $45.05 rebate (Medicare amount as of 2027). We'll discuss all costs transparently during your consultation.",
+    "question": "Can I claim a Medicare rebate?",
+    "answer": "Eligible Medicare cardholders can claim a rebate on selected Kindwell consultations. Face-to-face consultations are eligible. Initial telehealth consultations are not eligible. Telehealth reviews may be eligible if you’ve had a face-to-face consultation with us in the last 12 months. Rebates are $45.05 for consultations under 20 minutes and $87.10 for 20 minutes or longer (as at 1 July 2026). You pay the full fee when you book, and Medicare refunds the rebate to your bank account. Not sure if you qualify? Contact us and we'll check for you."
   },
   {
-    question: "Who is Kindwell for?",
-    answer:
-      "Kindwell supports patients who want to explore alternative treatment options, as well as people looking for support to quit smoking. Every patient receives an individual assessment, and treatment is only recommended where it’s clinically appropriate. Consultations are available face-to-face or by telehealth.",
-  },
-  // Davin (Kindwell), 8 Dec: new FAQ answers, text as sent
-  {
-    question: "Do I need a referral?",
-    answer:
-      "No referral is required to book with Kindwell. However, a recent health summary from your GP is helpful, as it gives your doctor a fuller picture of your medical history. To get started, simply book a consultation online.",
+    "question": "Can I cancel or reschedule?",
+    "answer": "Yes, at no charge with at least 24 hours' notice. Just call us on (03) 9989 6930. We'll do our best to accommodate changes with less notice, but we can't guarantee them."
   },
   {
-    question: "Can I claim a Medicare rebate?",
-    answer:
-      "Yes. Eligible Medicare cardholders can claim a rebate on their consultation fee. After the rebate, for example, an initial Alternative Medicine consultation comes to $31.90. Medicare reviews rebate amounts each year, so these figures may change. Different eligibility rules apply to telehealth appointments, and our team is happy to confirm whether you qualify.",
+    "question": "What if I miss my appointment?",
+    "answer": "Your doctor will call you several times to try to reach you. If we still can't reach you, we can reschedule your appointment once, so your treatment stays on track. Repeated missed appointments may affect future bookings with the clinic."
   },
   {
-    question: "Can I use my preferred pharmacy?",
-    answer:
-      "Yes. Your prescription is issued electronically, so you can fill it at any pharmacy you choose. If you need your script token sent to another pharmacy, we’ll arrange this at no charge.",
+    "question": "What if I'm not eligible for treatment?",
+    "answer": "If your doctor decides you're not eligible, your fee is refunded in full. We process refunds within 24 hours."
   },
   {
-    question:
-      "What natural medicines are available through Kindwell and are they legal?",
-    answer:
-      "We offer a range of legal, evidence-based natural medicines including medicinal cannabis (where appropriate and legal), plant-based therapies, and smoking cessation treatments. All treatments are prescribed by qualified healthcare professionals in accordance with Australian regulations.",
+    "question": "How much do my medications cost?",
+    "answer": "The cost of your prescription depends on the product and quantity. If you have any concerns about the cost of your treatment, raise them with your doctor during your initial consultation, so they can help find the option most suitable for you."
   },
+  {
+    "question": "Can I use another pharmacy?",
+    "answer": "Yes. We don't lock your prescriptions to any pharmacy. At your request, we can send your script to you or to the pharmacy of your choice, at no charge."
+  }
 ];
 
 export function FAQSection() {
   return (
-    <section id="faq" className="py-20 bg-[#EDF1FF] text-primary">
-      <div className="mx-auto flex w-full flex-col items-center justify-center gap-16 px-4 md:flex-row">
-        <div className="text-center flex justify-center items-center w-xl">
-          <h2 className="text-6xl md:text-4xl font-semibold mb-4">FAQ's</h2>
+    <section id="faq" className="scroll-mt-[81px] py-20 bg-gradient-to-b from-[#E9E8FB] to-[#EDF1FF] text-[#484EC2]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-6 px-4 md:flex-row md:gap-16">
+        <div className="text-center flex justify-center items-center md:flex-1">
+          <h2 className="text-4xl font-semibold mb-4">FAQs</h2>
         </div>
 
-        <Accordion type="single" collapsible className="space-y-4 max-w-xl">
+        <Accordion type="single" collapsible className="w-full space-y-4 max-w-xl md:flex-1">
           {faqs.map((faq, index) => (
             <AccordionItem
               key={index}
               value={`item-${index}`}
-              className="bg-transparent border-b border-primary px-6 stroke-primary"
+              className="bg-transparent border-b border-primary/60 px-2 md:px-6 stroke-primary"
             >
               <AccordionTrigger className="text-left font-semibold cursor-pointer">
                 {faq.question}
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground leading-relaxed">
+              <AccordionContent className="text-[#374151] text-base leading-relaxed">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>

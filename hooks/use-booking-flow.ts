@@ -55,7 +55,9 @@ export function useBookingFlow(preset?: Preset) {
   // Restore saved session after hydration (safe — runs client-only)
   useEffect(() => {
     const saved = readSession();
-    if (saved) {
+    // A pricing or service link must not restore a different service or mode.
+    if (saved && (!preset?.service || preset.service === saved.data.service)
+      && (!preset?.consultationMode || preset.consultationMode === saved.data.consultationMode)) {
       const savedSteps = getSteps(saved.data.visitType ?? "initial", saved.data.service);
       const savedStep = savedSteps[saved.stepIndex];
 

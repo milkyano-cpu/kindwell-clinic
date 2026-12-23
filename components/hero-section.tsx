@@ -1,70 +1,51 @@
+import { ContactButton } from "@/components/contact-button";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Phone, Shield, Users, Award, Heart } from "lucide-react";
+import { Phone } from "lucide-react";
+import { HeroVideo } from "@/components/hero-video";
 
 export function HeroSection() {
   return (
-    <section className="relative pt-20 pb-36 lg:pt-28 lg:pb-52 overflow-hidden">
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/medical-pattern.png"
-          alt="Peaceful wellness scene"
-          className="w-full h-full object-cover"
-        />
-      </div>
+    <section className="relative flex min-h-[calc(100svh-81px)] flex-col justify-center overflow-hidden py-14 md:py-24 max-md:[@media(max-height:740px)]:py-4">
+      {/* Hero video (Devid's stock video, Davin 10 Dec: "Top banner - video"), darkened so the text reads */}
+      <HeroVideo />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center bg-white flex flex-col justify-center items-center">
+        <div className="max-w-4xl mx-auto text-center flex flex-col justify-center items-center">
 
-        {/* Desktop */}
-        <h1 className="hidden md:block text-6xl font-bold text-primary mb-6 leading-tight">
-          Your Wellness Journey
-          <br />
-          is Start <span className="text-secondary italic font-normal">Today</span>
-        </h1>
+          <h1 className="mb-6 text-balance text-[clamp(2.25rem,10vw,3rem)] leading-tight font-bold text-white drop-shadow md:text-6xl max-md:[@media(max-height:740px)]:mb-4 max-md:[@media(max-height:740px)]:text-[2rem] max-md:[@media(max-height:740px)]:leading-[1.12]">
+            Your Wellness<br className="md:hidden" />{" "}
+            Journey<br className="hidden md:block" />{" "}
+            Starts<br className="md:hidden" />{" "}<span className="text-secondary italic font-normal">Today</span>
+          </h1>
 
-        {/* Mobile */}
-        <h1 className="block md:hidden text-5xl font-bold text-primary mb-6 leading-tight">
-          Start Your Wellness
-          <br />
-          Journey with
-          <br />
-          Kindwell Clinic
-          <br />
-          <span className="text-secondary italic font-normal">Today</span>
-        </h1>
-
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-white mb-8 max-w-2xl mx-auto max-md:[@media(max-height:740px)]:text-base max-md:[@media(max-height:740px)]:leading-snug max-md:[@media(max-height:740px)]:mb-5">
             Kindwell offers affordable, compassionate care from qualified
             professionals - in person or online.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-3 w-full max-w-3xl">
             <Button
+              asChild
               variant="outline"
-              className="h-14 text-lg font-semibold bg-transparent border-2 border-primary text-primary flex-1 rounded-xl"
+              className="h-14 text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white/10 hover:text-white sm:flex-1 rounded-xl"
             >
-              <Phone className="w-5 h-5 mr-2" />
-              Call Us
+              <ContactButton>
+                <Phone className="w-5 h-5 mr-2" />
+                Call Us
+              </ContactButton>
             </Button>
 
             <Button
-              className="h-14 text-lg font-semibold flex-1 rounded-xl"
+              asChild
+              className="h-14 text-lg font-semibold sm:flex-1 rounded-xl bg-secondary hover:bg-secondary/90 text-white"
             >
-              Free Consultation
+              <a href="/booking">Book Now</a>
             </Button>
           </div>
 
-          <div className="mt-2 text-center">
-            <span className="text-sm italic text-gray-400">
-              125+ Satisfied Customers
-            </span>
-          </div>
-
-          <div className="relative mt-12 md:mt-6">
+          <div className="relative mt-5 h-12 w-5 md:h-16 md:w-6 max-md:[@media(max-height:740px)]:mt-2 max-md:[@media(max-height:740px)]:h-8">
             <svg
-              className="w-6 absolute animate-pulse md:-bottom-20"
+              aria-hidden="true" className="h-full w-full motion-safe:animate-pulse"
               viewBox="0 0 22 63"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
