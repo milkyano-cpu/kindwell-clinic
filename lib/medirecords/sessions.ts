@@ -35,6 +35,31 @@ export async function getProviderRegularSessions(providerId: string): Promise<MR
   return sessions
 }
 
+// A "Holiday" session: days the clinic marks a doctor, or the whole practice, as away in MediRecords.
+// shortcut: field names follow regular sessions; none existed to check against on 24 Dec 2026, so confirm with the clinic's first entry
+export interface MRHoliday {
+  userId?: string | null // empty = the whole practice
+  startDate?: string
+  endDate?: string
+  startTime?: string | null
+  endTime?: string | null
+}
+
+export async function getHolidays(): Promise<MRHoliday[]> {
+  const cacheKey = `holidays:${PRACTICE_ID}`
+
+  if (redis) {
+    const cached = await redis.get<MRHoliday[]>(cacheKey)
+    if (cached) return cached
+  }
+
+  const res = await mrClient.get<{ data: MRHoliday[] }>(`/v1/practices/${PRACTICE_ID}/holiday-sessions?size=200`)
+  const holidays = res.data ?? []
+  if (redis) await redis.set(cacheKey, holidays, { ex: 300 })
+
+  return holidays
+}
+
 // Returns true if the session covers the given date (YYYY-MM-DD)
 export function sessionActiveOnDate(session: MRRegularSession, date: string): boolean {
   if (date < session.startDate || date > session.endDate) return false

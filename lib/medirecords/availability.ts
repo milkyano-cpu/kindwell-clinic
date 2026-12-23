@@ -1,10 +1,9 @@
 import { getAppointments } from './appointments'
-import { getProviderRegularSessions, sessionActiveOnDate, type MRRegularSession } from './sessions'
+import { getHolidays, getProviderRegularSessions, sessionActiveOnDate, type MRHoliday, type MRRegularSession } from './sessions'
+import { getProviders, providerOffersMode } from './providers'
 import { typeMinutes } from './booking-types'
-import { intervalMinutes } from '@/lib/stripe/fee'
+import { intervalMinutes, type ConsultationMode } from '@/lib/stripe/fee'
 
-const PRACTICE_START_HOUR = parseInt(process.env.PRACTICE_START_HOUR ?? '8')
-const PRACTICE_END_HOUR = parseInt(process.env.PRACTICE_END_HOUR ?? '18')
 const PRACTICE_TIMEZONE = process.env.PRACTICE_TIMEZONE ?? 'Australia/Sydney'
 
 // Returns "YYYY-MM-DDTHH:MM" in practice local time
@@ -13,20 +12,6 @@ function getPracticeNow(): string {
     .toLocaleString('sv-SE', { timeZone: PRACTICE_TIMEZONE })
     .replace(' ', 'T')
     .slice(0, 16)
-}
-
-function generateSlots(date: string, durationMinutes: number, startHour = PRACTICE_START_HOUR, endHour = PRACTICE_END_HOUR): string[] {
-  const slots: string[] = []
-  let currentMinutes = startHour * 60
-  const endMinutes = endHour * 60
-
-  while (currentMinutes + durationMinutes <= endMinutes) {
-    const h = Math.floor(currentMinutes / 60)
-    const m = currentMinutes % 60
-    slots.push(`${date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`)
-    currentMinutes += durationMinutes
-  }
-  return slots
 }
 
 function generateSlotsFromSessions(date: string, durationMinutes: number, sessions: MRRegularSession[]): string[] {
@@ -77,88 +62,67 @@ function pad2(n: number) {
   return String(n).padStart(2, '0')
 }
 
-export async function isSlotTaken(opts: {
-  scheduleTime: string
-  durationMinutes: number
-  providerId?: string
-}): Promise<boolean> {
-  const date = opts.scheduleTime.slice(0, 10)
-  const booked = await getAppointments({
-    appointmentDateRangeStart: `${date}T00:00`,
-    appointmentDateRangeEnd: `${date}T23:59`,
-    providerId: opts.providerId,
-  })
-  return overlapsBooking(await toBooked(booked), opts.scheduleTime.slice(0, 16), opts.durationMinutes)
-}
-
-export async function getAvailableSlots(opts: {
-  date: string
-  durationMinutes: number
-  providerId?: string
-}): Promise<{ time: string; available: boolean }[]> {
-  const [booked, sessions] = await Promise.all([
-    getAppointments({
-      appointmentDateRangeStart: `${opts.date}T00:00`,
-      appointmentDateRangeEnd: `${opts.date}T23:59`,
-      providerId: opts.providerId,
-    }),
-    opts.providerId ? getProviderRegularSessions(opts.providerId).catch(() => null) : null,
-  ])
-
-  const bookedTimes = await toBooked(booked)
-  const practiceNow = getPracticeNow()
-  const todayStr = practiceNow.slice(0, 10)
-
-  const allSlots = sessions
-    ? generateSlotsFromSessions(opts.date, opts.durationMinutes, sessions)
-    : generateSlots(opts.date, opts.durationMinutes)
-
-  return allSlots.map(slot => ({
-    time: slot,
-    available: !overlapsBooking(bookedTimes, slot, opts.durationMinutes) && !(opts.date === todayStr && slot <= practiceNow),
-  }))
-}
-
-export async function getAvailableDatesForMonth(opts: {
-  year: number
-  month: number
-  durationMinutes: number
-  providerId?: string
-}): Promise<string[]> {
-  const { year, month, durationMinutes, providerId } = opts
-  const daysInMonth = new Date(year, month, 0).getDate()
-  const monthStr = pad2(month)
-
-  const [booked, sessions] = await Promise.all([
-    getAppointments({
-      appointmentDateRangeStart: `${year}-${monthStr}-01T00:00`,
-      appointmentDateRangeEnd: `${year}-${monthStr}-${pad2(daysInMonth)}T23:59`,
-      providerId,
-    }),
-    providerId ? getProviderRegularSessions(providerId).catch(() => null) : null,
-  ])
-
-  const bookedTimes = await toBooked(booked)
-  const practiceNow = getPracticeNow()
-  const todayStr = practiceNow.slice(0, 10)
-
-  const availableDates: string[] = []
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = `${year}-${monthStr}-${pad2(day)}`
-    if (dateStr < todayStr) continue
-
-    const slots = sessions
-      ? generateSlotsFromSessions(dateStr, durationMinutes, sessions)
-      : generateSlots(dateStr, durationMinutes)
-
-    const hasSlot = slots.some(s => {
-      if (overlapsBooking(bookedTimes, s, durationMinutes)) return false
-      if (dateStr === todayStr && s <= practiceNow) return false
-      return true
+// Days off count as one long booking. An entry without dates is skipped, so it can't take the whole calendar down.
+function daysOff(holidays: MRHoliday[], doctorId: string): Booked {
+  return holidays
+    .filter(h => (!h.userId || h.userId === doctorId) && h.startDate && h.endDate)
+    .map(h => {
+      const until = h.endTime?.slice(0, 5)
+      return {
+        start: `${h.startDate!.slice(0, 10)}T${h.startTime?.slice(0, 5) || '00:00'}`,
+        end: `${h.endDate!.slice(0, 10)}T${!until || until === '00:00' ? '24:00' : until}`,
+      }
     })
-    if (hasSlot) availableDates.push(dateStr)
-  }
+}
 
-  return availableDates
+interface SlotQuery {
+  mode: ConsultationMode
+  appointmentTypeId: string
+  durationMinutes: number
+  providerId?: string // none = "No preferred doctor": any doctor who takes this appointment type
+}
+
+type Calendar = { sessions: MRRegularSession[]; booked: Booked }
+
+async function getCalendars(query: SlotQuery, from: string, to: string): Promise<Calendar[]> {
+  const { providerId, mode, appointmentTypeId } = query
+  const [appointments, holidays, doctorIds] = await Promise.all([
+    getAppointments({ appointmentDateRangeStart: `${from}T00:00`, appointmentDateRangeEnd: `${to}T23:59`, providerId }),
+    getHolidays(),
+    providerId ? [providerId] : getProviders().then(all => all.map(p => p.id).filter(id => providerOffersMode(id, mode))),
+  ])
+
+  return Promise.all(doctorIds.map(async id => ({
+    sessions: (await getProviderRegularSessions(id)).filter(s => !s.excludedTypes?.some(t => t.id === appointmentTypeId)),
+    // A booking nobody is assigned to yet could still land on this doctor
+    booked: [...await toBooked(appointments.filter(a => !a.providerId || a.providerId === id)), ...daysOff(holidays, id)],
+  })))
+}
+
+function slotsOn(date: string, durationMinutes: number, calendars: Calendar[]): { time: string; available: boolean }[] {
+  const now = getPracticeNow()
+  const slots = new Map<string, boolean>()
+  for (const { sessions, booked } of calendars) {
+    for (const slot of generateSlotsFromSessions(date, durationMinutes, sessions)) {
+      const free = slot > now && !overlapsBooking(booked, slot, durationMinutes)
+      slots.set(slot, free || (slots.get(slot) ?? false))
+    }
+  }
+  return Array.from(slots, ([time, available]) => ({ time, available })).sort((a, b) => (a.time < b.time ? -1 : 1))
+}
+
+export async function getAvailableSlots(opts: SlotQuery & { date: string }): Promise<{ time: string; available: boolean }[]> {
+  return slotsOn(opts.date, opts.durationMinutes, await getCalendars(opts, opts.date, opts.date))
+}
+
+export async function isSlotTaken(opts: SlotQuery & { scheduleTime: string }): Promise<boolean> {
+  const slots = await getAvailableSlots({ ...opts, date: opts.scheduleTime.slice(0, 10) })
+  return !slots.some(s => s.time === opts.scheduleTime && s.available)
+}
+
+export async function getAvailableDatesForMonth(opts: SlotQuery & { year: number; month: number }): Promise<string[]> {
+  const daysInMonth = new Date(opts.year, opts.month, 0).getDate()
+  const dates = Array.from({ length: daysInMonth }, (_, i) => `${opts.year}-${pad2(opts.month)}-${pad2(i + 1)}`)
+  const calendars = await getCalendars(opts, dates[0], dates[daysInMonth - 1])
+  return dates.filter(date => slotsOn(date, opts.durationMinutes, calendars).some(s => s.available))
 }

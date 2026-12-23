@@ -29,7 +29,7 @@ export const GET = withACL(
     if (!booking) return NextResponse.json({ date, slots: [], fee: null })
 
     const [slots, grossCents] = await Promise.all([
-      getAvailableSlots({ date, durationMinutes: booking.durationMinutes, providerId }),
+      getAvailableSlots({ date, mode, appointmentTypeId: booking.appointmentTypeId, durationMinutes: booking.durationMinutes, providerId }),
       getGrossCents(mode, type, service, booking.priceDurationMinutes),
     ])
 

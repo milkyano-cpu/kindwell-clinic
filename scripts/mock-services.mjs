@@ -176,6 +176,7 @@ const server = http.createServer(async (req, res) => {
     const hours = userId ? telehealthHours[userId] ?? [] : Object.values(telehealthHours).flat()
     return json(res, 200, { data: hours.map(h => ({ id: crypto.randomUUID(), userId, ...h, startDate: '2026-01-01', endDate: '2027-12-31', excludedTypes: (excludedTypes[userId] ?? []).map(id => ({ id })) })) })
   }
+  if (path.endsWith('/holiday-sessions')) return json(res, 200, { data: [] })
   if (path.endsWith('/appointment-types')) return json(res, 200, { data: appointmentTypes })
   if (path === `/v1/practices/${PRACTICE}/appointments` && req.method === 'GET') {
     const q = url.searchParams

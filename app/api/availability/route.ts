@@ -30,6 +30,8 @@ export const GET = withACL(
     const availableDates = await getAvailableDatesForMonth({
       year,
       month,
+      mode,
+      appointmentTypeId: booking.appointmentTypeId,
       durationMinutes: booking.durationMinutes,
       providerId,
     })
