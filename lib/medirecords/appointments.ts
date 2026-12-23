@@ -51,20 +51,26 @@ export async function deleteAppointment(appointmentId: string): Promise<MRDelete
   )
 }
 
-function getAppointmentTypeIdsForService(service: 'alternative-medicine' | 'smoking-cessation'): Set<string> {
-  const keys = Object.keys(APPT_TYPE_INFO).filter(key => APPT_TYPE_INFO[key].service === service)
-  return new Set(keys.map(k => process.env[k]).filter(Boolean) as string[])
+// On 10 Dec 2026 Kindwell renamed two old Alternative Medicine types in MediRecords (15 min telehealth initial, and
+// transfer from another clinic) to smoking cessation telehealth. Earlier visits keep the same type ID but were Alternative Medicine.
+const SMOKING_TELEHEALTH_FROM = '2026-12-11'
+
+function completedVisitCounts(appt: MRAppointment, service: 'alternative-medicine' | 'smoking-cessation'): boolean {
+  const info = appointmentTypeInfo(appt.appointmentTypeId)
+  if (info?.service === 'smoking-cessation' && info.mode === 'telehealth' && appt.scheduleTime < SMOKING_TELEHEALTH_FROM) {
+    return service === 'alternative-medicine' && info.type === 'initial' // a transfer never counted as a completed visit
+  }
+  return info?.service === service
 }
 
 export async function hasCompletedAppointment(
   patientId: string,
   service: 'alternative-medicine' | 'smoking-cessation',
 ): Promise<boolean> {
-  const typeIds = getAppointmentTypeIdsForService(service)
   const res = await mrClient.get<MRPage<MRAppointment>>(
     `/v1/practices/${PRACTICE_ID}/appointments?patientId=${encodeURIComponent(patientId)}&appointmentStatus=7&size=200`,
   )
-  return (res.data ?? []).some(appt => typeIds.has(appt.appointmentTypeId))
+  return (res.data ?? []).some(appt => completedVisitCounts(appt, service))
 }
 
 export interface AppointmentTypeInfo {
