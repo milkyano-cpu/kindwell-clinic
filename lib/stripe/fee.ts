@@ -11,6 +11,12 @@ export interface FeeSchedule {
 
 const INTERVAL_CODES: Record<number, number> = { 5: 2, 10: 4, 15: 6, 20: 7 }
 
+/** Length behind a MediRecords interval code, or null for codes the site doesn't use. */
+export function intervalMinutes(code: number | null | undefined): number | null {
+  const entry = Object.entries(INTERVAL_CODES).find(([, c]) => c === code)
+  return entry ? Number(entry[0]) : null
+}
+
 function intervalCode(minutes: number): number {
   const code = INTERVAL_CODES[minutes]
   if (!code) throw new Error(`No interval code for ${minutes} minutes`)

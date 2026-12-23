@@ -1,5 +1,7 @@
 import { getAppointments } from './appointments'
 import { getProviderRegularSessions, sessionActiveOnDate, type MRRegularSession } from './sessions'
+import { typeMinutes } from './booking-types'
+import { intervalMinutes } from '@/lib/stripe/fee'
 
 const PRACTICE_START_HOUR = parseInt(process.env.PRACTICE_START_HOUR ?? '8')
 const PRACTICE_END_HOUR = parseInt(process.env.PRACTICE_END_HOUR ?? '18')
@@ -47,12 +49,28 @@ function generateSlotsFromSessions(date: string, durationMinutes: number, sessio
   return Array.from(slotSet).sort()
 }
 
-function toBookedSet(appointments: Awaited<ReturnType<typeof getAppointments>>): Set<string> {
-  return new Set(
-    appointments
-      .filter(a => a.appointmentStatus !== 8)
-      .map(a => a.scheduleTime.slice(0, 16)),
-  )
+type Booked = { start: string; end: string }[] // "YYYY-MM-DDTHH:MM", end not included
+
+function addMinutes(time: string, minutes: number): string {
+  const total = Number(time.slice(11, 13)) * 60 + Number(time.slice(14, 16)) + minutes
+  return `${time.slice(0, 11)}${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`
+}
+
+// Consults run 10 or 20 minutes, so a booking can cover more than its own start time
+async function toBooked(appointments: Awaited<ReturnType<typeof getAppointments>>): Promise<Booked> {
+  const byType = await typeMinutes().catch(() => new Map<string, number>())
+  return appointments
+    .filter(a => a.appointmentStatus !== 8)
+    .map(a => {
+      const start = a.scheduleTime.slice(0, 16)
+      const minutes = intervalMinutes(a.appointmentIntervalCode) ?? byType.get(a.appointmentTypeId) ?? 10
+      return { start, end: addMinutes(start, minutes) }
+    })
+}
+
+function overlapsBooking(booked: Booked, slot: string, durationMinutes: number): boolean {
+  const end = addMinutes(slot, durationMinutes)
+  return booked.some(b => slot < b.end && b.start < end)
 }
 
 function pad2(n: number) {
@@ -61,6 +79,7 @@ function pad2(n: number) {
 
 export async function isSlotTaken(opts: {
   scheduleTime: string
+  durationMinutes: number
   providerId?: string
 }): Promise<boolean> {
   const date = opts.scheduleTime.slice(0, 10)
@@ -69,7 +88,7 @@ export async function isSlotTaken(opts: {
     appointmentDateRangeEnd: `${date}T23:59`,
     providerId: opts.providerId,
   })
-  return toBookedSet(booked).has(opts.scheduleTime)
+  return overlapsBooking(await toBooked(booked), opts.scheduleTime.slice(0, 16), opts.durationMinutes)
 }
 
 export async function getAvailableSlots(opts: {
@@ -86,7 +105,7 @@ export async function getAvailableSlots(opts: {
     opts.providerId ? getProviderRegularSessions(opts.providerId).catch(() => null) : null,
   ])
 
-  const bookedTimes = toBookedSet(booked)
+  const bookedTimes = await toBooked(booked)
   const practiceNow = getPracticeNow()
   const todayStr = practiceNow.slice(0, 10)
 
@@ -96,7 +115,7 @@ export async function getAvailableSlots(opts: {
 
   return allSlots.map(slot => ({
     time: slot,
-    available: !bookedTimes.has(slot) && !(opts.date === todayStr && slot <= practiceNow),
+    available: !overlapsBooking(bookedTimes, slot, opts.durationMinutes) && !(opts.date === todayStr && slot <= practiceNow),
   }))
 }
 
@@ -119,7 +138,7 @@ export async function getAvailableDatesForMonth(opts: {
     providerId ? getProviderRegularSessions(providerId).catch(() => null) : null,
   ])
 
-  const bookedTimes = toBookedSet(booked)
+  const bookedTimes = await toBooked(booked)
   const practiceNow = getPracticeNow()
   const todayStr = practiceNow.slice(0, 10)
 
@@ -134,7 +153,7 @@ export async function getAvailableDatesForMonth(opts: {
       : generateSlots(dateStr, durationMinutes)
 
     const hasSlot = slots.some(s => {
-      if (bookedTimes.has(s)) return false
+      if (overlapsBooking(bookedTimes, s, durationMinutes)) return false
       if (dateStr === todayStr && s <= practiceNow) return false
       return true
     })

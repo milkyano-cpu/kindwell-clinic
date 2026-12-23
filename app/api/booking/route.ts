@@ -106,6 +106,7 @@ export const POST = withACL(
 
     const taken = await isSlotTaken({
       scheduleTime: body.scheduleTime,
+      durationMinutes: booking.durationMinutes,
       providerId: body.providerId,
     })
     if (taken) {

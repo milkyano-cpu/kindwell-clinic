@@ -13,7 +13,7 @@ export interface BookingType {
 const TYPES_TTL = 5 * 60 * 1000
 let typesCache: { at: number; minutes: Map<string, number> } | null = null
 
-async function typeMinutes(): Promise<Map<string, number>> {
+export async function typeMinutes(): Promise<Map<string, number>> {
   if (typesCache && Date.now() - typesCache.at < TYPES_TTL) return typesCache.minutes
   const minutes = new Map<string, number>()
   for (const t of await getAppointmentTypes()) {
